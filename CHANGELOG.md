@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ae0698d] - 2026-12-31 14:25:07 IST
+
+- **Progression**: `c1d6d36` --> `f3dac52` --> `ae0698d`
+- **Old Commit Hash**: `c1d6d36`
+- **New Commit Hash**: `ae0698d`
+- **Timestamp (IST)**: `2026-12-31 14:25:07 IST`
+- **Commit Message**: `feat(backup): add CSV/PDF exports and validated local backup/restore`
+
+### Progression Summary
+Added `Source-Code/lib/services/export_backup_service.dart` with RFC-4180 CSV export, multi-page PDF 1.4 report generation, and schema-validated JSON backup/restore.
+Added `lastBackupSnapshotStorageKey` in `app_constants.dart` and snapshot load/save helpers in `LocalStorageService`.
+Created `Source-Code/lib/screens/export_backup_screen.dart` wired from `SettingsScreen` with CSV preview/copy, PDF generation, backup snapshot creation, and validated paste/restore confirmation.
+Added unit tests (`test/export_backup_test.dart`) and a widget test (`test/widget_test.dart`); `flutter analyze` passed and 20/20 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [c1d6d36] - 2026-12-31 13:21:55 IST
 
 - **Progression**: `7f1cffa` --> `d40ffd6` --> `c1d6d36`
