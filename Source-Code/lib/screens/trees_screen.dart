@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/tree_species.dart';
 import '../services/local_storage_service.dart';
 import '../widgets/empty_state_view.dart';
+import 'growth_tracking_screen.dart';
 import 'plantation_records_screen.dart';
 import 'planting_list_screen.dart';
 import 'tree_detail_screen.dart';
@@ -131,6 +132,14 @@ class _TreesScreenState extends State<TreesScreen> {
     );
   }
 
+  void _openGrowthTracking() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GrowthTrackingScreen(storage: widget.storage),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -142,6 +151,11 @@ class _TreesScreenState extends State<TreesScreen> {
       appBar: AppBar(
         title: const Text('Tree Catalogue'),
         actions: [
+          IconButton(
+            tooltip: 'Growth Tracking',
+            onPressed: _openGrowthTracking,
+            icon: const Icon(Icons.trending_up_rounded),
+          ),
           IconButton(
             tooltip: 'Plantation Records',
             onPressed: _openPlantationRecords,

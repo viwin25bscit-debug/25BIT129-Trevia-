@@ -426,4 +426,66 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1'), findsWidgets);
   });
+
+  testWidgets('Growth tracking manages all 5 tree statuses', (tester) async {
+    await tester.pumpWidget(const RainWaterApp(skipIntro: true));
+    await tester.tap(find.text('Trees'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Growth Tracking'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Growth Tracking'), findsOneWidget);
+    expect(find.text('Planned'), findsOneWidget);
+    expect(find.text('Newly Planted'), findsOneWidget);
+    expect(find.text('Growing'), findsOneWidget);
+    expect(find.text('Healthy'), findsOneWidget);
+    expect(find.text('Needs Attention'), findsOneWidget);
+
+    // Add a tracked tree starting at Planned.
+    await tester.tap(find.byTooltip('Add Tracked Tree'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location'),
+      'South Garden Block',
+    );
+    await tester.ensureVisible(find.text('Start Tracking'));
+    await tester.tap(find.text('Start Tracking'));
+    await tester.pumpAndSettle();
+    expect(find.text('Neem (1)'), findsOneWidget);
+
+    // Update status to Needs Attention with notes.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Update Status'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Needs Attention'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Observation notes — optional'),
+      'Needs extra watering',
+    );
+    await tester.ensureVisible(find.text('Save Update'));
+    await tester.tap(find.text('Save Update'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Needs extra watering'), findsOneWidget);
+    expect(find.textContaining('1 need attention'), findsOneWidget);
+
+    // Update status to Healthy and verify filter chip.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Update Status'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Healthy'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save Update'));
+    await tester.tap(find.text('Save Update'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('1 healthy'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilterChip, 'Healthy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Neem (1)'), findsOneWidget);
+  });
 }

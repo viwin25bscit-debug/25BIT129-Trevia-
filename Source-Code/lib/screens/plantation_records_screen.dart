@@ -323,7 +323,7 @@ class _PlantationRecordsScreenState extends State<PlantationRecordsScreen> {
                                                     BorderRadius.circular(10),
                                               ),
                                               child: Text(
-                                                record.growthStage.label,
+                                                record.status.label,
                                                 style: textTheme.labelSmall
                                                     ?.copyWith(
                                                   color: colors
@@ -448,6 +448,7 @@ class _PlantationRecordFormSheetState
   late String _selectedSpecies;
   late DateTime _selectedDate;
   late GrowthStage _selectedStage;
+  late GrowthStatus _selectedStatus;
 
   static final List<String> _speciesOptions = [
     ...treeCatalogueData.map((tree) => tree.commonName),
@@ -478,6 +479,7 @@ class _PlantationRecordFormSheetState
         : _speciesOptions.first;
     _selectedDate = existing?.plantedDate ?? DateTime.now();
     _selectedStage = existing?.growthStage ?? GrowthStage.sapling;
+    _selectedStatus = existing?.status ?? GrowthStatus.newlyPlanted;
   }
 
   @override
@@ -518,8 +520,10 @@ class _PlantationRecordFormSheetState
       plantedDate: _selectedDate,
       location: _locationController.text.trim(),
       growthStage: _selectedStage,
+      status: _selectedStatus,
       heightCm: heightCm,
       notes: _notesController.text.trim(),
+      lastUpdated: DateTime.now(),
     );
     Navigator.of(context).pop(record);
   }
@@ -638,6 +642,28 @@ class _PlantationRecordFormSheetState
                   onChanged: (value) {
                     if (value != null) {
                       setState(() => _selectedStage = value);
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<GrowthStatus>(
+                  initialValue: _selectedStatus,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Tracking status',
+                    prefixIcon: Icon(Icons.track_changes_rounded),
+                  ),
+                  items: GrowthStatus.values
+                      .map(
+                        (status) => DropdownMenuItem<GrowthStatus>(
+                          value: status,
+                          child: Text(status.label),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selectedStatus = value);
                     }
                   },
                 ),
