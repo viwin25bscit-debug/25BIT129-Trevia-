@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/app_constants.dart';
 import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_state_views.dart';
 import 'export_backup_screen.dart';
 
 /// Settings and About screen covering theme, notifications, language,
@@ -176,8 +177,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings & About')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      body: ResponsiveBody(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           const _SettingsSectionHeader(
             title: 'Appearance',
@@ -449,6 +451,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

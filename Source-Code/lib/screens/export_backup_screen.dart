@@ -5,6 +5,7 @@ import '../models/user_profile.dart';
 import '../services/export_backup_service.dart';
 import '../services/local_storage_service.dart';
 import '../utils/formatters.dart';
+import '../widgets/app_state_views.dart';
 import '../widgets/metric_card.dart';
 
 /// UI for exporting plantation records as CSV/PDF and creating, validating,
@@ -28,6 +29,7 @@ class _ExportBackupScreenState extends State<ExportBackupScreen> {
   BackupSummary? _lastBackupSummary;
   PdfExportResult? _lastPdfResult;
   String? _lastCsvPreview;
+  bool _isBusy = false;
 
   @override
   void initState() {
@@ -146,14 +148,26 @@ class _ExportBackupScreenState extends State<ExportBackupScreen> {
       _showSnack('Local storage unavailable');
       return;
     }
-    final json = ExportBackupService.createBackupJson(storage);
-    await storage.saveLastBackupSnapshot(json);
-    final validation = ExportBackupService.validateBackupJson(json);
-    setState(() {
-      _lastBackupJson = json;
-      _lastBackupSummary = validation.summary;
-    });
-    _showSnack('Local backup snapshot saved securely');
+    setState(() => _isBusy = true);
+    try {
+      final json = ExportBackupService.createBackupJson(storage);
+      await storage.saveLastBackupSnapshot(json);
+      final validation = ExportBackupService.validateBackupJson(json);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _lastBackupJson = json;
+        _lastBackupSummary = validation.summary;
+      });
+      _showSnack('Local backup snapshot saved securely');
+    } catch (_) {
+      _showSnack('Could not create backup snapshot. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() => _isBusy = false);
+      }
+    }
   }
 
   Future<void> _restoreSnapshot(String json, {required String sourceLabel}) async {
@@ -231,8 +245,11 @@ class _ExportBackupScreenState extends State<ExportBackupScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Export & Backup')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      body: _isBusy
+          ? const AppLoadingView(message: 'Saving local backup snapshot...')
+          : ResponsiveBody(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           Row(
             children: [
@@ -416,6 +433,7 @@ class _ExportBackupScreenState extends State<ExportBackupScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

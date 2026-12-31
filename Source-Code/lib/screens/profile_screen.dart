@@ -4,6 +4,7 @@ import '../models/plantation_record.dart';
 import '../models/user_profile.dart';
 import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_state_views.dart';
 import '../widgets/metric_card.dart';
 import 'settings_screen.dart';
 import 'statistics_screen.dart';
@@ -190,8 +191,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      body: ResponsiveBody(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           Container(
             padding: const EdgeInsets.all(20),
@@ -499,6 +501,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             );
           }),
         ],
+      ),
       ),
     );
   }

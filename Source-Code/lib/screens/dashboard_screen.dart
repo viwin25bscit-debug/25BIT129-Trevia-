@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/dashboard_data.dart';
 import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_state_views.dart';
 import '../widgets/metric_card.dart';
 import 'statistics_screen.dart';
 
@@ -66,8 +67,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     const stats = DashboardSampleData.stats;
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      child: ResponsiveBody(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
           Row(
             children: [
@@ -464,6 +466,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

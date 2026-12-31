@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rainwater_calculator/app.dart';
 import 'package:rainwater_calculator/models/plantation_record.dart';
 import 'package:rainwater_calculator/services/local_storage_service.dart';
+import 'package:rainwater_calculator/widgets/app_state_views.dart';
 
 void main() {
   testWidgets('Splash transitions to onboarding and then 5-tab app shell', (
@@ -706,5 +707,56 @@ void main() {
     await tester.tap(find.text('Create Backup Snapshot'));
     await tester.pumpAndSettle();
     expect(find.text('Restore Snapshot'), findsOneWidget);
+  });
+
+  testWidgets('UI polish state views support accessibility, loading, and retry',
+      (tester) async {
+    var retried = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppLoadingView(message: 'Loading your trees...'),
+        ),
+      ),
+    );
+    expect(find.text('Loading your trees...'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppErrorView(
+            title: 'Sync failed',
+            message: 'Please retry loading local records.',
+            onRetry: () => retried = true,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Sync failed'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(retried, isTrue);
+  });
+
+  testWidgets('Dashboard adapts cleanly inside ResponsiveBody on wide screens',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const RainWaterApp(skipIntro: true));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ResponsiveBody), findsOneWidget);
+    expect(find.text('Planting Statistics'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Trees'), findsOneWidget);
+    expect(find.text('Events'), findsOneWidget);
+    expect(find.text('Community'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
   });
 }

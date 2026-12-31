@@ -6,6 +6,7 @@ import '../models/plantation_record.dart';
 import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/plantation_analytics.dart';
+import '../widgets/app_state_views.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/metric_card.dart';
 import 'plantation_records_screen.dart';
@@ -98,8 +99,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      body: ResponsiveBody(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           const _SectionTitle(
             title: 'Planting Totals',
@@ -398,6 +400,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ],
           ],
         ],
+      ),
       ),
     );
   }
