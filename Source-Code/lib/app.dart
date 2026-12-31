@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
+import 'routes/app_tabs.dart';
+import 'screens/community_screen.dart';
 import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'screens/events_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/trees_screen.dart';
 import 'services/local_storage_service.dart';
 import 'theme/app_theme.dart';
 
@@ -31,7 +33,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   late _AppStage _stage;
   late bool _onboardingComplete;
-  int _selectedIndex = 0;
+  int _selectedIndex = AppTabs.home;
 
   @override
   void initState() {
@@ -62,10 +64,13 @@ class _RainWaterAppState extends State<RainWaterApp> {
 
   Widget _buildHomeShell() {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
+      DashboardScreen(
+        onCalculate: () => setState(() => _selectedIndex = AppTabs.trees),
+      ),
+      const TreesScreen(),
+      const EventsScreen(),
+      const CommunityScreen(),
+      const ProfileScreen(),
     ];
 
     return Scaffold(
@@ -77,23 +82,28 @@ class _RainWaterAppState extends State<RainWaterApp> {
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
+            selectedIcon: Icon(Icons.home_rounded),
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.calculate_outlined),
-            selectedIcon: Icon(Icons.calculate),
-            label: 'Calculate',
+            icon: Icon(Icons.park_outlined),
+            selectedIcon: Icon(Icons.park_rounded),
+            label: 'Trees',
           ),
           NavigationDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history),
-            label: 'History',
+            icon: Icon(Icons.event_outlined),
+            selectedIcon: Icon(Icons.event_rounded),
+            label: 'Events',
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Guide',
+            icon: Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups_rounded),
+            label: 'Community',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profile',
           ),
         ],
       ),

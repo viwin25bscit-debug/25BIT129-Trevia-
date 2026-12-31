@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rainwater_calculator/app.dart';
 
 void main() {
-  testWidgets('Splash transitions to onboarding and then app shell', (
+  testWidgets('Splash transitions to onboarding and then 5-tab app shell', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -19,13 +19,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Measure Your Roof'), findsOneWidget);
 
-    // Skip onboarding into main shell.
+    // Skip onboarding into main 5-tab shell.
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
-    expect(find.text('TREVIA'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Trees'), findsOneWidget);
+    expect(find.text('Events'), findsOneWidget);
+    expect(find.text('Community'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
   });
 
   testWidgets('Dashboard renders stats, events, members, and activities', (
@@ -39,5 +40,25 @@ void main() {
     expect(find.text('Active Members'), findsWidgets);
     await tester.scrollUntilVisible(find.text('Recent Activities'), 300);
     expect(find.text('Recent Activities'), findsOneWidget);
+  });
+
+  testWidgets('Bottom navigation switches between all 5 tabs', (tester) async {
+    await tester.pumpWidget(const RainWaterApp(skipIntro: true));
+
+    await tester.tap(find.text('Trees'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tree Planting Tracker'), findsOneWidget);
+
+    await tester.tap(find.text('Events'));
+    await tester.pumpAndSettle();
+    expect(find.text('Planting Events'), findsOneWidget);
+
+    await tester.tap(find.text('Community'));
+    await tester.pumpAndSettle();
+    expect(find.text('TREVIA Community'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your Profile'), findsOneWidget);
   });
 }
