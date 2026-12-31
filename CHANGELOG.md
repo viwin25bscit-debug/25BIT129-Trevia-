@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7639b4a] - 2026-12-31 12:38:48 IST
+
+- **Progression**: `452c3bf` --> `0194fe4` --> `7639b4a`
+- **Old Commit Hash**: `452c3bf`
+- **New Commit Hash**: `7639b4a`
+- **Timestamp (IST)**: `2026-12-31 12:38:48 IST`
+- **Commit Message**: `feat(events): add create, edit, and delete event management`
+
+### Progression Summary
+Added `fromName`, `toJson()`, and `fromJson()` serialization to `EventStatus`, `EventCategory`, and `PlantationEvent` in `Source-Code/lib/models/plantation_event.dart`.
+Added `plantationEventsStorageKey` in `app_constants.dart` and `loadPlantationEvents()` / `savePlantationEvents()` persistence methods in `LocalStorageService`.
+Updated `Source-Code/lib/screens/events_screen.dart` with an `Add Event` `AppBar` action, validated `_PlantationEventFormSheet` (create & edit), and card/detail-sheet edit and delete flows with confirmation dialog and RSVP cleanup.
+Added a widget test in `Source-Code/test/widget_test.dart` covering create, edit, and delete flows; `flutter analyze` passed and 8/8 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [452c3bf] - 2026-12-31 12:32:37 IST
 
 - **Progression**: `4ade9b8` --> `6598a11` --> `452c3bf`
