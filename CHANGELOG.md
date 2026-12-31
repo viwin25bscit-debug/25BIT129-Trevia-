@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ed24a5e] - 2026-12-31 14:45:48 IST
+
+- **Progression**: `e36db63` --> `5d9dfcb` --> `ed24a5e`
+- **Old Commit Hash**: `e36db63`
+- **New Commit Hash**: `ed24a5e`
+- **Timestamp (IST)**: `2026-12-31 14:45:48 IST`
+- **Commit Message**: `test(screenshots): capture genuine splash and onboarding web screenshots`
+
+### Progression Summary
+Ran full static analysis (`flutter analyze`: 0 issues) and expanded Flutter tests (`flutter test -r expanded`: 22/22 passed across all workflows).
+Verified web release compilation (`flutter build web` succeeded in 65.9s with tree-shaken Material Icons).
+Captured genuine rendered screenshots from the live Flutter web build in Google Chrome: `assets/screenshots/02-splash-screen.png` (114.2 KB) and `assets/screenshots/03-onboarding.png` (19.7 KB).
+No application source code files were modified in this commit.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [e36db63] - 2026-12-31 14:33:30 IST
 
 - **Progression**: `ae0698d` --> `f6de7e1` --> `e36db63`
