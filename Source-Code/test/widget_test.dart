@@ -221,4 +221,70 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Organizer: Ananya Nair'), findsOneWidget);
   });
+
+  testWidgets('Events screen supports creating, editing, and deleting events', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const RainWaterApp(skipIntro: true));
+    await tester.tap(find.text('Events'));
+    await tester.pumpAndSettle();
+
+    // Create a new event.
+    await tester.tap(find.byTooltip('Add Event'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create Event'), findsWidgets);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Event title'),
+      'West Meadow Planting',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Date'),
+      'Mon, 18 Jan',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Time'),
+      '7:00 AM – 9:30 AM',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location'),
+      'West Meadow Park',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Organizer'),
+      'Divya Menon',
+    );
+    await tester.ensureVisible(
+      find.widgetWithText(FilledButton, 'Create Event'),
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Create Event'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('West Meadow Planting'), findsOneWidget);
+    expect(find.text('West Meadow Park'), findsOneWidget);
+
+    // Edit the created event.
+    await tester.tap(find.byTooltip('Edit event').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Event'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location'),
+      'South Ridge Park',
+    );
+    await tester.ensureVisible(
+      find.widgetWithText(FilledButton, 'Update Event'),
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Update Event'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('South Ridge Park'), findsOneWidget);
+
+    // Delete the created event with confirmation.
+    await tester.tap(find.byTooltip('Delete event').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('West Meadow Planting'), findsNothing);
+  });
 }

@@ -7,6 +7,13 @@ enum EventStatus {
   const EventStatus(this.label);
 
   final String label;
+
+  static EventStatus fromName(String? value) {
+    return EventStatus.values.firstWhere(
+      (status) => status.name == value,
+      orElse: () => EventStatus.upcoming,
+    );
+  }
 }
 
 /// Activity category for filtering plantation events.
@@ -19,6 +26,13 @@ enum EventCategory {
   const EventCategory(this.label);
 
   final String label;
+
+  static EventCategory fromName(String? value) {
+    return EventCategory.values.firstWhere(
+      (category) => category.name == value,
+      orElse: () => EventCategory.planting,
+    );
+  }
 }
 
 /// Offline model representing a community plantation event.
@@ -54,6 +68,47 @@ class PlantationEvent {
   final int targetTrees;
   final int treesPlanted;
   final List<String> checklist;
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'title': title,
+        'dateLabel': dateLabel,
+        'timeLabel': timeLabel,
+        'location': location,
+        'organizer': organizer,
+        'description': description,
+        'status': status.name,
+        'category': category.name,
+        'volunteers': volunteers,
+        'targetVolunteers': targetVolunteers,
+        'targetTrees': targetTrees,
+        'treesPlanted': treesPlanted,
+        'checklist': checklist,
+      };
+
+  factory PlantationEvent.fromJson(Map<String, Object?> json) {
+    final rawChecklist = json['checklist'];
+    final checklist = rawChecklist is List
+        ? rawChecklist.whereType<String>().toList()
+        : const <String>[];
+
+    return PlantationEvent(
+      id: (json['id'] as String?) ?? '',
+      title: (json['title'] as String?) ?? 'Untitled event',
+      dateLabel: (json['dateLabel'] as String?) ?? '',
+      timeLabel: (json['timeLabel'] as String?) ?? '',
+      location: (json['location'] as String?) ?? '',
+      organizer: (json['organizer'] as String?) ?? '',
+      description: (json['description'] as String?) ?? '',
+      status: EventStatus.fromName(json['status'] as String?),
+      category: EventCategory.fromName(json['category'] as String?),
+      volunteers: (json['volunteers'] as num?)?.toInt() ?? 0,
+      targetVolunteers: (json['targetVolunteers'] as num?)?.toInt() ?? 1,
+      targetTrees: (json['targetTrees'] as num?)?.toInt() ?? 0,
+      treesPlanted: (json['treesPlanted'] as num?)?.toInt() ?? 0,
+      checklist: checklist,
+    );
+  }
 }
 
 /// Built-in offline dataset of upcoming, ongoing, and completed events.

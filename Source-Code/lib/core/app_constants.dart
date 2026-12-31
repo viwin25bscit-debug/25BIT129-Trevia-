@@ -12,6 +12,8 @@ abstract final class AppConstants {
   static const String plantingPlanStorageKey = 'trevia_planting_plan_v1';
   static const String plantationRecordsStorageKey =
       'trevia_plantation_records_v1';
+  static const String plantationEventsStorageKey =
+      'trevia_plantation_events_v1';
   static const String joinedEventsStorageKey = 'trevia_joined_events_v1';
 
   // Unit conversion factors.
