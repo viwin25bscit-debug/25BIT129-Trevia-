@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [58b78c2] - 2026-12-31 12:48:27 IST
+
+- **Progression**: `9476267` --> `6363584` --> `58b78c2`
+- **Old Commit Hash**: `9476267`
+- **New Commit Hash**: `58b78c2`
+- **Timestamp (IST)**: `2026-12-31 12:48:27 IST`
+- **Commit Message**: `feat(community): add offline-friendly community feed for announcements and activities`
+
+### Progression Summary
+Added `Source-Code/lib/models/community_post.dart` with `CommunityPostType`, `CommunityPost`, JSON serialization, `initialsFromName()`, and 5 offline default posts.
+Added `communityPostsStorageKey` in `app_constants.dart` and `loadCommunityPosts()` / `saveCommunityPosts()` in `LocalStorageService`, wired into `app.dart`.
+Implemented `Source-Code/lib/screens/community_screen.dart` with offline banner, search, type/pinned/liked filters, pinned-first sorting, likes, pin toggles, delete confirmation, and a New Post sheet.
+Added a widget test in `Source-Code/test/widget_test.dart` covering filtering, publishing, and liking; `flutter analyze` passed and 10/10 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [9476267] - 2026-12-31 12:43:22 IST
 
 - **Progression**: `7639b4a` --> `da92d18` --> `9476267`
