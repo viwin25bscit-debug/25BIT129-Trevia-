@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [452c3bf] - 2026-12-31 12:32:37 IST
+
+- **Progression**: `4ade9b8` --> `6598a11` --> `452c3bf`
+- **Old Commit Hash**: `4ade9b8`
+- **New Commit Hash**: `452c3bf`
+- **Timestamp (IST)**: `2026-12-31 12:32:37 IST`
+- **Commit Message**: `feat(events): add plantation events listing with status and category filters`
+
+### Progression Summary
+Added `Source-Code/lib/models/plantation_event.dart` with `EventStatus`, `EventCategory`, `PlantationEvent`, and 7 offline upcoming, ongoing, and completed events.
+Implemented `Source-Code/lib/screens/events_screen.dart` with live search, status summary tiles, status/category `FilterChip` filters, progress bars, RSVP toggles, and event detail bottom sheets.
+Added persistent joined-event storage (`joinedEventsStorageKey`, `loadJoinedEventIds`, `saveJoinedEventIds`) in `app_constants.dart` and `LocalStorageService`, wired into `app.dart`.
+Added a widget test in `Source-Code/test/widget_test.dart` covering status filtering, joining a live event, and viewing details; `flutter analyze` passed and 7/7 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [4ade9b8] - 2026-12-31 12:26:07 IST
 
 - **Progression**: `2ee5acf` --> `e713220` --> `4ade9b8`
