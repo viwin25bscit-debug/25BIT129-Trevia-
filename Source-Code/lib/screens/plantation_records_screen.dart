@@ -7,7 +7,8 @@ import '../utils/formatters.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/metric_card.dart';
 
-/// Offline-first screen for logging and viewing plantation records.
+/// Offline-first planting history screen supporting display, search,
+/// growth-stage filtering, create, edit, and delete of plantation records.
 class PlantationRecordsScreen extends StatefulWidget {
   const PlantationRecordsScreen({super.key, this.storage});
 
@@ -19,7 +20,10 @@ class PlantationRecordsScreen extends StatefulWidget {
 }
 
 class _PlantationRecordsScreenState extends State<PlantationRecordsScreen> {
+  final TextEditingController _searchController = TextEditingController();
   late List<PlantationRecord> _records;
+  String _searchQuery = '';
+  GrowthStage? _stageFilter;
 
   @override
   void initState() {
@@ -29,12 +33,49 @@ class _PlantationRecordsScreenState extends State<PlantationRecordsScreen> {
     );
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   int get _totalPlanted =>
       _records.fold<int>(0, (sum, record) => sum + record.quantity);
+
+  List<PlantationRecord> get _filteredRecords {
+    final query = _searchQuery.trim().toLowerCase();
+    return _records.where((record) {
+      final matchesStage =
+          _stageFilter == null || record.growthStage == _stageFilter;
+      final matchesQuery = query.isEmpty ||
+          record.speciesName.toLowerCase().contains(query) ||
+          record.location.toLowerCase().contains(query) ||
+          record.growthStage.label.toLowerCase().contains(query) ||
+          record.notes.toLowerCase().contains(query);
+      return matchesStage && matchesQuery;
+    }).toList();
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _stageFilter = null;
+    });
+  }
 
   Future<void> _saveRecord(PlantationRecord record) async {
     setState(() {
       _records = [record, ..._records];
+    });
+    await widget.storage?.savePlantationRecords(_records);
+  }
+
+  Future<void> _updateRecord(PlantationRecord updated) async {
+    setState(() {
+      _records = _records
+          .map((record) => record.id == updated.id ? updated : record)
+          .toList();
     });
     await widget.storage?.savePlantationRecords(_records);
   }
@@ -66,6 +107,12 @@ class _PlantationRecordsScreenState extends State<PlantationRecordsScreen> {
       _records = _records.where((r) => r.id != record.id).toList();
     });
     await widget.storage?.savePlantationRecords(_records);
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Deleted ${record.speciesName} record')),
+    );
   }
 
   Future<void> _openAddRecordForm() async {
@@ -90,13 +137,65 @@ class _PlantationRecordsScreenState extends State<PlantationRecordsScreen> {
     }
   }
 
+  Future<void> _openEditRecordForm(PlantationRecord existing) async {
+    final updated = await showModalBottomSheet<PlantationRecord>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _PlantationRecordFormSheet(existingRecord: existing),
+    );
+    if (updated != null) {
+      await _updateRecord(updated);
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Updated ${updated.speciesName} record'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final filtered = _filteredRecords;
+    final hasFilters = _searchQuery.isNotEmpty || _stageFilter != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Plantation Records')),
+      appBar: AppBar(
+        title: const Text('Plantation Records'),
+        bottom: _records.isEmpty
+            ? null
+            : PreferredSize(
+                preferredSize: const Size.fromHeight(68),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) =>
+                        setState(() => _searchQuery = value),
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: 'Search by species, location, or notes...',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _searchQuery.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear search',
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddRecordForm,
         icon: const Icon(Icons.add_rounded),
@@ -111,137 +210,217 @@ class _PlantationRecordsScreenState extends State<PlantationRecordsScreen> {
               actionLabel: 'Add Record',
               onAction: _openAddRecordForm,
             )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+          : Column(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: MetricCard(
-                        label: 'Total Planted',
-                        value: '$_totalPlanted',
-                        subtitle: 'Saplings logged',
-                        icon: Icons.park_rounded,
+                SizedBox(
+                  height: 48,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          label: const Text('All'),
+                          selected: _stageFilter == null,
+                          onSelected: (_) =>
+                              setState(() => _stageFilter = null),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: MetricCard(
-                        label: 'Records',
-                        value: '${_records.length}',
-                        subtitle: 'Saved locally',
-                        icon: Icons.fact_check_rounded,
+                      ...GrowthStage.values.map(
+                        (stage) => Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            label: Text(stage.label),
+                            selected: _stageFilter == stage,
+                            onSelected: (selected) => setState(
+                              () => _stageFilter = selected ? stage : null,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
-                ..._records.map((record) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                Expanded(
+                  child: filtered.isEmpty
+                      ? EmptyStateView(
+                          icon: Icons.search_off_rounded,
+                          title: 'No matching records',
+                          message:
+                              'Try another search term or clear your growth-stage filter.',
+                          actionLabel: 'Clear filters',
+                          onAction: _clearFilters,
+                        )
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 96),
                           children: [
                             Row(
                               children: [
                                 Expanded(
-                                  child: Text(
-                                    '${record.speciesName} (${record.quantity})',
-                                    style: textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                  child: MetricCard(
+                                    label: 'Total Planted',
+                                    value: '$_totalPlanted',
+                                    subtitle: 'Saplings logged',
+                                    icon: Icons.park_rounded,
                                   ),
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: colors.secondaryContainer,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    record.growthStage.label,
-                                    style: textTheme.labelSmall?.copyWith(
-                                      color: colors.onSecondaryContainer,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Delete record',
-                                  onPressed: () => _deleteRecord(record),
-                                  icon: Icon(
-                                    Icons.delete_outline_rounded,
-                                    color: colors.error,
-                                    size: 20,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 14,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  Formatters.shortDate(record.plantedDate),
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Icon(
-                                  Icons.location_on_outlined,
-                                  size: 14,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 4),
+                                const SizedBox(width: 12),
                                 Expanded(
-                                  child: Text(
-                                    record.location,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: colors.onSurfaceVariant,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                                  child: MetricCard(
+                                    label: 'Records',
+                                    value: '${_records.length}',
+                                    subtitle: hasFilters
+                                        ? '${filtered.length} matching'
+                                        : 'Saved locally',
+                                    icon: Icons.fact_check_rounded,
                                   ),
                                 ),
                               ],
                             ),
-                            if (record.heightCm != null) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                'Height: ${record.heightCm!.toStringAsFixed(record.heightCm! % 1 == 0 ? 0 : 1)} cm',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colors.primary,
-                                  fontWeight: FontWeight.w700,
+                            if (hasFilters) ...[
+                              const SizedBox(height: 8),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: _clearFilters,
+                                  child: const Text('Clear filters'),
                                 ),
                               ),
-                            ],
-                            if (record.notes.trim().isNotEmpty) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                record.notes.trim(),
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                  height: 1.35,
+                            ] else
+                              const SizedBox(height: 16),
+                            ...filtered.map((record) {
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                '${record.speciesName} (${record.quantity})',
+                                                style: textTheme.titleMedium
+                                                    ?.copyWith(
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                            ),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 4,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    colors.secondaryContainer,
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                              ),
+                                              child: Text(
+                                                record.growthStage.label,
+                                                style: textTheme.labelSmall
+                                                    ?.copyWith(
+                                                  color: colors
+                                                      .onSecondaryContainer,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                            IconButton(
+                                              tooltip: 'Edit record',
+                                              onPressed: () =>
+                                                  _openEditRecordForm(record),
+                                              icon: Icon(
+                                                Icons.edit_outlined,
+                                                color: colors.primary,
+                                                size: 20,
+                                              ),
+                                            ),
+                                            IconButton(
+                                              tooltip: 'Delete record',
+                                              onPressed: () =>
+                                                  _deleteRecord(record),
+                                              icon: Icon(
+                                                Icons.delete_outline_rounded,
+                                                color: colors.error,
+                                                size: 20,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.calendar_today_outlined,
+                                              size: 14,
+                                              color: colors.onSurfaceVariant,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              Formatters.shortDate(
+                                                record.plantedDate,
+                                              ),
+                                              style: textTheme.bodySmall
+                                                  ?.copyWith(
+                                                color: colors.onSurfaceVariant,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 14),
+                                            Icon(
+                                              Icons.location_on_outlined,
+                                              size: 14,
+                                              color: colors.onSurfaceVariant,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Expanded(
+                                              child: Text(
+                                                record.location,
+                                                style: textTheme.bodySmall
+                                                    ?.copyWith(
+                                                  color:
+                                                      colors.onSurfaceVariant,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        if (record.heightCm != null) ...[
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            'Height: ${record.heightCm!.toStringAsFixed(record.heightCm! % 1 == 0 ? 0 : 1)} cm',
+                                            style: textTheme.bodySmall?.copyWith(
+                                              color: colors.primary,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
+                                        if (record.notes.trim().isNotEmpty) ...[
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            record.notes.trim(),
+                                            style: textTheme.bodySmall?.copyWith(
+                                              color: colors.onSurfaceVariant,
+                                              height: 1.35,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              );
+                            }),
                           ],
                         ),
-                      ),
-                    ),
-                  );
-                }),
+                ),
               ],
             ),
     );
@@ -249,7 +428,9 @@ class _PlantationRecordsScreenState extends State<PlantationRecordsScreen> {
 }
 
 class _PlantationRecordFormSheet extends StatefulWidget {
-  const _PlantationRecordFormSheet();
+  const _PlantationRecordFormSheet({this.existingRecord});
+
+  final PlantationRecord? existingRecord;
 
   @override
   State<_PlantationRecordFormSheet> createState() =>
@@ -259,24 +440,44 @@ class _PlantationRecordFormSheet extends StatefulWidget {
 class _PlantationRecordFormSheetState
     extends State<_PlantationRecordFormSheet> {
   final _formKey = GlobalKey<FormState>();
-  final _quantityController = TextEditingController(text: '1');
-  final _locationController = TextEditingController();
-  final _heightController = TextEditingController();
-  final _notesController = TextEditingController();
+  late final TextEditingController _quantityController;
+  late final TextEditingController _locationController;
+  late final TextEditingController _heightController;
+  late final TextEditingController _notesController;
 
   late String _selectedSpecies;
-  DateTime _selectedDate = DateTime.now();
-  GrowthStage _selectedStage = GrowthStage.sapling;
+  late DateTime _selectedDate;
+  late GrowthStage _selectedStage;
 
   static final List<String> _speciesOptions = [
     ...treeCatalogueData.map((tree) => tree.commonName),
     'Other',
   ];
 
+  bool get _isEditing => widget.existingRecord != null;
+
   @override
   void initState() {
     super.initState();
-    _selectedSpecies = _speciesOptions.first;
+    final existing = widget.existingRecord;
+    _quantityController = TextEditingController(
+      text: existing != null ? '${existing.quantity}' : '1',
+    );
+    _locationController = TextEditingController(text: existing?.location ?? '');
+    _heightController = TextEditingController(
+      text: existing?.heightCm != null
+          ? existing!.heightCm!.toStringAsFixed(
+              existing.heightCm! % 1 == 0 ? 0 : 1,
+            )
+          : '',
+    );
+    _notesController = TextEditingController(text: existing?.notes ?? '');
+    _selectedSpecies = existing != null &&
+            _speciesOptions.contains(existing.speciesName)
+        ? existing.speciesName
+        : _speciesOptions.first;
+    _selectedDate = existing?.plantedDate ?? DateTime.now();
+    _selectedStage = existing?.growthStage ?? GrowthStage.sapling;
   }
 
   @override
@@ -310,7 +511,8 @@ class _PlantationRecordFormSheetState
     final heightCm = heightRaw.isEmpty ? null : double.tryParse(heightRaw);
 
     final record = PlantationRecord(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: widget.existingRecord?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       speciesName: _selectedSpecies,
       quantity: quantity,
       plantedDate: _selectedDate,
@@ -338,7 +540,9 @@ class _PlantationRecordFormSheetState
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'New Plantation Record',
+                  _isEditing
+                      ? 'Edit Plantation Record'
+                      : 'New Plantation Record',
                   style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -475,7 +679,7 @@ class _PlantationRecordFormSheetState
                   child: FilledButton.icon(
                     onPressed: _submit,
                     icon: const Icon(Icons.save_outlined),
-                    label: const Text('Save Record'),
+                    label: Text(_isEditing ? 'Update Record' : 'Save Record'),
                   ),
                 ),
               ],

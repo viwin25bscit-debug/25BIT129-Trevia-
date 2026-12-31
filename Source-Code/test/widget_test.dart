@@ -157,5 +157,35 @@ void main() {
     expect(find.text('Neem (5)'), findsOneWidget);
     expect(find.text('North Campus Zone'), findsOneWidget);
     expect(find.text('Height: 85 cm'), findsOneWidget);
+
+    // Search filters records cleanly.
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search by species, location, or notes...'),
+      'North Campus',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Neem (5)'), findsOneWidget);
+
+    // Edit existing record.
+    await tester.tap(find.byTooltip('Edit record'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Plantation Record'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location'),
+      'East Park Gate',
+    );
+    await tester.ensureVisible(find.text('Update Record'));
+    await tester.tap(find.text('Update Record'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('East Park Gate'), findsOneWidget);
+
+    // Delete record with confirmation.
+    await tester.tap(find.byTooltip('Delete record'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('No plantation records yet'), findsOneWidget);
   });
 }
