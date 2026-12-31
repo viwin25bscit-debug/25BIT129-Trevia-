@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/app_constants.dart';
 import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
+import 'export_backup_screen.dart';
 
 /// Settings and About screen covering theme, notifications, language,
 /// privacy controls, and TREVIA app information.
@@ -302,6 +303,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: _showPrivacyDialog,
+                ),
+                const Divider(indent: 56, endIndent: 16),
+                ListTile(
+                  leading: const Icon(Icons.import_export_rounded),
+                  title: const Text(
+                    'Export & Backup',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'CSV/PDF reports & safe local backup/restore',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ExportBackupScreen(
+                        storage: widget.storage,
+                        onDataRestored: () {
+                          final nextTheme = widget.storage?.loadThemeMode();
+                          if (nextTheme != null) {
+                            _updateThemeMode(nextTheme);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
                 ),
                 const Divider(indent: 56, endIndent: 16),
                 ListTile(

@@ -26,6 +26,8 @@ abstract final class AppConstants {
   static const String wateringRemindersStorageKey =
       'trevia_watering_reminders_v1';
   static const String appLanguageStorageKey = 'trevia_app_language_v1';
+  static const String lastBackupSnapshotStorageKey =
+      'trevia_last_backup_snapshot_v1';
 
   // Unit conversion factors.
   static const double sqFtToSqM = 0.092903;

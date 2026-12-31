@@ -316,6 +316,13 @@ class LocalStorageService {
     await _prefs.setString(AppConstants.appLanguageStorageKey, language);
   }
 
+  String? loadLastBackupSnapshot() =>
+      _prefs.getString(AppConstants.lastBackupSnapshotStorageKey);
+
+  Future<void> saveLastBackupSnapshot(String json) async {
+    await _prefs.setString(AppConstants.lastBackupSnapshotStorageKey, json);
+  }
+
   Future<void> resetLocalData() async {
     const keys = [
       AppConstants.favouriteTreesStorageKey,

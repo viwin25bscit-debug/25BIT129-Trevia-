@@ -647,4 +647,64 @@ void main() {
     );
     expect(find.text('1.0.0'), findsOneWidget);
   });
+
+  testWidgets('Export & Backup screen generates CSV, PDF, and local backup', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = await LocalStorageService.create();
+    await storage.savePlantationRecords([
+      PlantationRecord(
+        id: 'exp-1',
+        speciesName: 'Neem',
+        quantity: 3,
+        plantedDate: DateTime.now(),
+        location: 'East Park',
+        growthStage: GrowthStage.sapling,
+        status: GrowthStatus.healthy,
+      ),
+    ]);
+
+    await tester.pumpWidget(RainWaterApp(storage: storage, skipIntro: true));
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings & About'));
+    await tester.pumpAndSettle();
+
+    final settingsScroll = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Export & Backup'),
+      300,
+      scrollable: settingsScroll,
+    );
+    await tester.ensureVisible(find.text('Export & Backup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Export & Backup'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Export & Backup'), findsOneWidget);
+    expect(find.text('Export as CSV'), findsOneWidget);
+    expect(find.text('Export as PDF Report'), findsOneWidget);
+
+    // Generate CSV preview sheet.
+    await tester.tap(find.widgetWithText(FilledButton, 'Export'));
+    await tester.pumpAndSettle();
+    expect(find.text('CSV Export Ready'), findsOneWidget);
+    await tester.tap(find.text('Copy CSV'));
+    await tester.pumpAndSettle();
+
+    // Generate PDF report.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Generate'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('trevia-plantation-report.pdf'), findsWidgets);
+
+    // Create safe local backup snapshot.
+    await tester.ensureVisible(find.text('Create Backup Snapshot'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create Backup Snapshot'));
+    await tester.pumpAndSettle();
+    expect(find.text('Restore Snapshot'), findsOneWidget);
+  });
 }
