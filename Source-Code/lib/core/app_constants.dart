@@ -1,0 +1,21 @@
+/// Shared application constants, storage keys, and default calculation values.
+abstract final class AppConstants {
+  static const String appTitle = 'RainWater Calculator';
+
+  // Local storage keys (SharedPreferences).
+  static const String calculationsStorageKey = 'rainwater_calculations_v1';
+  static const String themeModeStorageKey = 'rainwater_theme_mode_v1';
+  static const String areaUnitStorageKey = 'rainwater_area_unit_v1';
+
+  // Unit conversion factors.
+  static const double sqFtToSqM = 0.092903;
+  static const double sqMToSqFt = 10.763910;
+
+  // Heuristic defaults.
+  static const double tankBufferFraction = 0.25; // ~3 months of annual harvest
+  static const double minCustomCoefficient = 0.10;
+  static const double maxCustomCoefficient = 1.00;
+  static const double defaultRoofAreaSqM = 100.0;
+  static const double defaultAnnualRainfallMm = 800.0;
+  static const double defaultDailyDemandLitersPerPerson = 135.0;
+}
