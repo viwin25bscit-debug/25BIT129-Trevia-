@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4e887e5] - 2026-12-31 12:10:24 IST
+
+- **Progression**: `05f33a7` --> `c81aa0d` --> `4e887e5`
+- **Old Commit Hash**: `05f33a7`
+- **New Commit Hash**: `4e887e5`
+- **Timestamp (IST)**: `2026-12-31 12:10:24 IST`
+- **Commit Message**: `feat(trees): add searchable tree catalogue with categories and filters`
+
+### Progression Summary
+Added `Source-Code/lib/models/tree_species.dart` with `TreeCategory`, `TreeSpecies`, and 8 offline species across Shade, Fruit, Flowering, Medicinal, and Native categories.
+Implemented the searchable, filterable `TreesScreen` with live search, category `FilterChip` bar, offline botanical image banners, CO₂/care tags, and detail bottom sheets.
+Updated `Source-Code/test/widget_test.dart` with a widget test verifying category filtering and search results.
+Verified `flutter analyze` passed with no issues found and `flutter test` passed (4/4 tests).
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [05f33a7] - 2026-12-31 12:06:28 IST
 
 - **Progression**: `3a6d5cb` --> `f5ff9e6` --> `05f33a7`
