@@ -30,7 +30,7 @@ class RainWaterApp extends StatefulWidget {
 }
 
 class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+  late ThemeMode _themeMode;
   late _AppStage _stage;
   late bool _onboardingComplete;
   int _selectedIndex = AppTabs.home;
@@ -38,8 +38,14 @@ class _RainWaterAppState extends State<RainWaterApp> {
   @override
   void initState() {
     super.initState();
+    _themeMode = widget.storage?.loadThemeMode() ?? ThemeMode.system;
     _onboardingComplete = widget.storage?.loadOnboardingComplete() ?? false;
     _stage = widget.skipIntro ? _AppStage.home : _AppStage.splash;
+  }
+
+  Future<void> _handleThemeModeChanged(ThemeMode mode) async {
+    setState(() => _themeMode = mode);
+    await widget.storage?.saveThemeMode(mode);
   }
 
   void _handleSplashFinished() {
@@ -71,7 +77,11 @@ class _RainWaterAppState extends State<RainWaterApp> {
       TreesScreen(storage: widget.storage),
       EventsScreen(storage: widget.storage),
       CommunityScreen(storage: widget.storage),
-      ProfileScreen(storage: widget.storage),
+      ProfileScreen(
+        storage: widget.storage,
+        themeMode: _themeMode,
+        onThemeModeChanged: _handleThemeModeChanged,
+      ),
     ];
 
     return Scaffold(

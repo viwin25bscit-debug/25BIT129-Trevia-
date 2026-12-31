@@ -594,4 +594,57 @@ void main() {
     expect(find.text('First Sapling'), findsOneWidget);
     expect(find.text('Unlocked'), findsWidgets);
   });
+
+  testWidgets(
+      'Settings screen updates theme, notifications, language, and shows about info',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = await LocalStorageService.create();
+
+    await tester.pumpWidget(RainWaterApp(storage: storage, skipIntro: true));
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Settings & About'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings & About'), findsOneWidget);
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Notifications'), findsOneWidget);
+
+    // Switch theme to Dark.
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(storage.loadThemeMode(), ThemeMode.dark);
+
+    // Scroll to Language & select Tamil.
+    final settingsScroll = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('App Language'),
+      300,
+      scrollable: settingsScroll,
+    );
+    await tester.ensureVisible(find.text('App Language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('App Language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('தமிழ் (Tamil)'));
+    await tester.pumpAndSettle();
+    expect(find.text('தமிழ் (Tamil)'), findsOneWidget);
+
+    // Scroll to Privacy & About sections.
+    await tester.scrollUntilVisible(
+      find.text('Privacy Policy'),
+      300,
+      scrollable: settingsScroll,
+    );
+    expect(find.text('Privacy Policy'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('1.0.0'),
+      300,
+      scrollable: settingsScroll,
+    );
+    expect(find.text('1.0.0'), findsOneWidget);
+  });
 }

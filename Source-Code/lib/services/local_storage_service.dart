@@ -287,4 +287,48 @@ class LocalStorageService {
       jsonEncode(profile.toJson()),
     );
   }
+
+  bool loadNotificationsEnabled() =>
+      _prefs.getBool(AppConstants.notificationsEnabledStorageKey) ?? true;
+
+  Future<void> saveNotificationsEnabled(bool enabled) async {
+    await _prefs.setBool(AppConstants.notificationsEnabledStorageKey, enabled);
+  }
+
+  bool loadEventReminders() =>
+      _prefs.getBool(AppConstants.eventRemindersStorageKey) ?? true;
+
+  Future<void> saveEventReminders(bool enabled) async {
+    await _prefs.setBool(AppConstants.eventRemindersStorageKey, enabled);
+  }
+
+  bool loadWateringReminders() =>
+      _prefs.getBool(AppConstants.wateringRemindersStorageKey) ?? true;
+
+  Future<void> saveWateringReminders(bool enabled) async {
+    await _prefs.setBool(AppConstants.wateringRemindersStorageKey, enabled);
+  }
+
+  String loadAppLanguage() =>
+      _prefs.getString(AppConstants.appLanguageStorageKey) ?? 'English';
+
+  Future<void> saveAppLanguage(String language) async {
+    await _prefs.setString(AppConstants.appLanguageStorageKey, language);
+  }
+
+  Future<void> resetLocalData() async {
+    const keys = [
+      AppConstants.favouriteTreesStorageKey,
+      AppConstants.plantingPlanStorageKey,
+      AppConstants.plantationRecordsStorageKey,
+      AppConstants.plantationEventsStorageKey,
+      AppConstants.eventRegistrationsStorageKey,
+      AppConstants.joinedEventsStorageKey,
+      AppConstants.communityPostsStorageKey,
+      AppConstants.userProfileStorageKey,
+    ];
+    for (final key in keys) {
+      await _prefs.remove(key);
+    }
+  }
 }

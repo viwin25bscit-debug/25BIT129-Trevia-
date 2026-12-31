@@ -1,6 +1,7 @@
 /// Shared application constants, storage keys, and default calculation values.
 abstract final class AppConstants {
-  static const String appTitle = 'RainWater Calculator';
+  static const String appTitle = 'TREVIA';
+  static const String appVersion = '1.0.0';
 
   // Local storage keys (SharedPreferences).
   static const String calculationsStorageKey = 'rainwater_calculations_v1';
@@ -19,6 +20,12 @@ abstract final class AppConstants {
   static const String joinedEventsStorageKey = 'trevia_joined_events_v1';
   static const String communityPostsStorageKey = 'trevia_community_posts_v1';
   static const String userProfileStorageKey = 'trevia_user_profile_v1';
+  static const String notificationsEnabledStorageKey =
+      'trevia_notifications_enabled_v1';
+  static const String eventRemindersStorageKey = 'trevia_event_reminders_v1';
+  static const String wateringRemindersStorageKey =
+      'trevia_watering_reminders_v1';
+  static const String appLanguageStorageKey = 'trevia_app_language_v1';
 
   // Unit conversion factors.
   static const double sqFtToSqM = 0.092903;

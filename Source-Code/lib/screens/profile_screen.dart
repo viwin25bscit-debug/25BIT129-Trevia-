@@ -5,14 +5,22 @@ import '../models/user_profile.dart';
 import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/metric_card.dart';
+import 'settings_screen.dart';
 import 'statistics_screen.dart';
 
 /// Editable TREVIA user profile showing live planting totals, event/community
 /// participation, and unlocked achievements derived from saved data.
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, this.storage});
+  const ProfileScreen({
+    super.key,
+    this.storage,
+    this.themeMode = ThemeMode.system,
+    this.onThemeModeChanged,
+  });
 
   final LocalStorageService? storage;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -54,6 +62,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => StatisticsScreen(storage: widget.storage),
+      ),
+    );
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(
+          storage: widget.storage,
+          themeMode: widget.themeMode,
+          onThemeModeChanged: widget.onThemeModeChanged ?? (_) {},
+        ),
       ),
     );
   }
@@ -162,6 +182,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             tooltip: 'Edit profile',
             onPressed: _openEditProfileSheet,
             icon: const Icon(Icons.edit_outlined),
+          ),
+          IconButton(
+            tooltip: 'Settings & About',
+            onPressed: _openSettings,
+            icon: const Icon(Icons.settings_outlined),
           ),
         ],
       ),
