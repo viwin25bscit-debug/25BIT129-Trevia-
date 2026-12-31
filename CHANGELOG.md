@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2ee5acf] - 2026-12-31 12:22:56 IST
+
+- **Progression**: `7524816` --> `931d151` --> `2ee5acf`
+- **Old Commit Hash**: `7524816`
+- **New Commit Hash**: `2ee5acf`
+- **Timestamp (IST)**: `2026-12-31 12:22:56 IST`
+- **Commit Message**: `feat(records): add plantation records form with local persistence`
+
+### Progression Summary
+Added `GrowthStage` and `PlantationRecord` models with JSON serialization in `Source-Code/lib/models/plantation_record.dart`.
+Added `loadPlantationRecords()` and `savePlantationRecords()` persistence methods in `LocalStorageService`.
+Created `PlantationRecordsScreen` with KPI cards, saved record history, delete confirmation, and a validated Add Record form (species, quantity, date picker, location, growth stage, height, notes).
+Added a Plantation Records shortcut in `TreesScreen` and a widget test in `test/widget_test.dart`; `flutter analyze` passed and 6/6 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [7524816] - 2026-12-31 12:18:36 IST
 
 - **Progression**: `56b2af3` --> `4715d95` --> `7524816`
