@@ -1,15 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/dashboard_data.dart';
+import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/metric_card.dart';
+import 'statistics_screen.dart';
 
 /// TREVIA Home Dashboard displaying planting statistics, events, members,
 /// and recent community activities.
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key, required this.onCalculate});
+  const DashboardScreen({
+    super.key,
+    required this.onCalculate,
+    this.storage,
+  });
 
   final VoidCallback onCalculate;
+  final LocalStorageService? storage;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -98,6 +105,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
               ),
+              IconButton.filledTonal(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          StatisticsScreen(storage: widget.storage),
+                    ),
+                  );
+                },
+                tooltip: 'Statistics & Charts',
+                icon: const Icon(Icons.bar_chart_rounded),
+              ),
+              const SizedBox(width: 8),
               IconButton.filledTonal(
                 onPressed: widget.onCalculate,
                 tooltip: 'Open Calculator',

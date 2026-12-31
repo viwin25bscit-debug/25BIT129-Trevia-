@@ -66,6 +66,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
     final destinations = <Widget>[
       DashboardScreen(
         onCalculate: () => setState(() => _selectedIndex = AppTabs.trees),
+        storage: widget.storage,
       ),
       TreesScreen(storage: widget.storage),
       EventsScreen(storage: widget.storage),

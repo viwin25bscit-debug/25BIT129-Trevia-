@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rainwater_calculator/app.dart';
+import 'package:rainwater_calculator/models/plantation_record.dart';
+import 'package:rainwater_calculator/services/local_storage_service.dart';
 
 void main() {
   testWidgets('Splash transitions to onboarding and then 5-tab app shell', (
@@ -487,5 +490,55 @@ void main() {
     await tester.tap(find.widgetWithText(FilterChip, 'Healthy'));
     await tester.pumpAndSettle();
     expect(find.text('Neem (1)'), findsOneWidget);
+  });
+
+  testWidgets('Statistics screen renders totals and charts from saved data', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = await LocalStorageService.create();
+    await storage.savePlantationRecords([
+      PlantationRecord(
+        id: 'stat-1',
+        speciesName: 'Neem',
+        quantity: 6,
+        plantedDate: DateTime.now(),
+        location: 'East Park',
+        growthStage: GrowthStage.sapling,
+        status: GrowthStatus.healthy,
+      ),
+      PlantationRecord(
+        id: 'stat-2',
+        speciesName: 'Mango',
+        quantity: 4,
+        plantedDate: DateTime.now(),
+        location: 'South Garden',
+        growthStage: GrowthStage.sapling,
+        status: GrowthStatus.growing,
+      ),
+    ]);
+
+    await tester.pumpWidget(RainWaterApp(storage: storage, skipIntro: true));
+    await tester.tap(find.byTooltip('Statistics & Charts'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Statistics & Charts'), findsOneWidget);
+    expect(find.text('Planting Totals'), findsOneWidget);
+    expect(find.text('10'), findsWidgets);
+    expect(find.text('60%'), findsOneWidget);
+    expect(find.text('Tree Health Breakdown'), findsOneWidget);
+    final statsScroll = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Monthly Progress'),
+      300,
+      scrollable: statsScroll,
+    );
+    expect(find.text('Monthly Progress'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Top Species'),
+      300,
+      scrollable: statsScroll,
+    );
+    expect(find.text('Top Species'), findsOneWidget);
   });
 }
