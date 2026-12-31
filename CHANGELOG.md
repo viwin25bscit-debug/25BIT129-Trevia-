@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9476267] - 2026-12-31 12:43:22 IST
+
+- **Progression**: `7639b4a` --> `da92d18` --> `9476267`
+- **Old Commit Hash**: `7639b4a`
+- **New Commit Hash**: `9476267`
+- **Timestamp (IST)**: `2026-12-31 12:43:22 IST`
+- **Commit Message**: `feat(events): add registration, withdrawal, and duplicate prevention`
+
+### Progression Summary
+Added `Source-Code/lib/models/event_registration.dart` with `EventRegistration`, volunteer role options, JSON serialization, `isDuplicate()` contact normalization, and default seed helper.
+Added `eventRegistrationsStorageKey` in `app_constants.dart` and `loadEventRegistrations()` / `saveEventRegistrations()` in `LocalStorageService`.
+Updated `Source-Code/lib/screens/events_screen.dart` with a validated registration sheet, case-insensitive duplicate blocking, withdrawal confirmations, `My Events` filter chip, participant list, capacity guard, and orphan cleanup on event delete.
+Updated `Source-Code/test/widget_test.dart` covering registration, duplicate blocking, and withdrawal; `flutter analyze` passed and 9/9 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [7639b4a] - 2026-12-31 12:38:48 IST
 
 - **Progression**: `452c3bf` --> `0194fe4` --> `7639b4a`
