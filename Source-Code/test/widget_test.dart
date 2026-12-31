@@ -63,7 +63,7 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Your Profile'), findsOneWidget);
+    expect(find.text('TREVIA Member'), findsOneWidget);
   });
 
   testWidgets('Tree catalogue supports search and category filtering', (
@@ -540,5 +540,58 @@ void main() {
       scrollable: statsScroll,
     );
     expect(find.text('Top Species'), findsOneWidget);
+  });
+
+  testWidgets('Profile screen displays stats, achievements, and edits profile',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = await LocalStorageService.create();
+    await storage.savePlantationRecords([
+      PlantationRecord(
+        id: 'prof-1',
+        speciesName: 'Neem',
+        quantity: 12,
+        plantedDate: DateTime.now(),
+        location: 'North Zone',
+        growthStage: GrowthStage.sapling,
+        status: GrowthStatus.healthy,
+      ),
+    ]);
+
+    await tester.pumpWidget(RainWaterApp(storage: storage, skipIntro: true));
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TREVIA Member'), findsOneWidget);
+    expect(find.text('Planting Totals'), findsOneWidget);
+    expect(find.text('12'), findsWidgets);
+
+    // Edit profile and verify updated name & location.
+    await tester.tap(find.byTooltip('Edit profile'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full name'),
+      'Aarav Sharma',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location'),
+      'Chennai, IN',
+    );
+    await tester.ensureVisible(find.text('Save Profile'));
+    await tester.tap(find.text('Save Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aarav Sharma'), findsOneWidget);
+    expect(find.text('Chennai, IN'), findsOneWidget);
+
+    // Scroll down to verify Achievements section and unlocked badges.
+    final profileScroll = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('First Sapling'),
+      300,
+      scrollable: profileScroll,
+    );
+    expect(find.text('First Sapling'), findsOneWidget);
+    expect(find.text('Unlocked'), findsWidgets);
   });
 }

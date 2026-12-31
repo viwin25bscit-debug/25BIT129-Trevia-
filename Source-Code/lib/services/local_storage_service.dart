@@ -9,6 +9,7 @@ import '../models/community_post.dart';
 import '../models/event_registration.dart';
 import '../models/plantation_event.dart';
 import '../models/plantation_record.dart';
+import '../models/user_profile.dart';
 
 /// Offline-first persistence wrapper around [SharedPreferences].
 class LocalStorageService {
@@ -260,5 +261,30 @@ class LocalStorageService {
   Future<void> saveCommunityPosts(List<CommunityPost> posts) async {
     final encoded = jsonEncode(posts.map((p) => p.toJson()).toList());
     await _prefs.setString(AppConstants.communityPostsStorageKey, encoded);
+  }
+
+  UserProfile loadUserProfile() {
+    final raw = _prefs.getString(AppConstants.userProfileStorageKey);
+    if (raw == null || raw.isEmpty) {
+      return const UserProfile();
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) {
+        return const UserProfile();
+      }
+      return UserProfile.fromJson(
+        decoded.map((key, value) => MapEntry(key.toString(), value)),
+      );
+    } on FormatException {
+      return const UserProfile();
+    }
+  }
+
+  Future<void> saveUserProfile(UserProfile profile) async {
+    await _prefs.setString(
+      AppConstants.userProfileStorageKey,
+      jsonEncode(profile.toJson()),
+    );
   }
 }
