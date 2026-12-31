@@ -123,4 +123,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Neem'), findsOneWidget);
   });
+
+  testWidgets('Plantation records form saves and displays records', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const RainWaterApp(skipIntro: true));
+    await tester.tap(find.text('Trees'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Plantation Records'));
+    await tester.pumpAndSettle();
+    expect(find.text('No plantation records yet'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Add Record'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Quantity'),
+      '5',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location'),
+      'North Campus Zone',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Height (cm) — optional'),
+      '85',
+    );
+    await tester.ensureVisible(find.text('Save Record'));
+    await tester.tap(find.text('Save Record'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Neem (5)'), findsOneWidget);
+    expect(find.text('North Campus Zone'), findsOneWidget);
+    expect(find.text('Height: 85 cm'), findsOneWidget);
+  });
 }

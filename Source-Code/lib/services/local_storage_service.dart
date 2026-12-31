@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_constants.dart';
 import '../models/calculation_record.dart';
+import '../models/plantation_record.dart';
 
 /// Offline-first persistence wrapper around [SharedPreferences].
 class LocalStorageService {
@@ -121,5 +122,33 @@ class LocalStorageService {
       AppConstants.plantingPlanStorageKey,
       jsonEncode(cleaned),
     );
+  }
+
+  List<PlantationRecord> loadPlantationRecords() {
+    final raw = _prefs.getString(AppConstants.plantationRecordsStorageKey);
+    if (raw == null || raw.isEmpty) {
+      return const [];
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return const [];
+      }
+      return decoded
+          .whereType<Map<Object?, Object?>>()
+          .map(
+            (item) => PlantationRecord.fromJson(
+              item.map((key, value) => MapEntry(key.toString(), value)),
+            ),
+          )
+          .toList();
+    } on FormatException {
+      return const [];
+    }
+  }
+
+  Future<void> savePlantationRecords(List<PlantationRecord> records) async {
+    final encoded = jsonEncode(records.map((r) => r.toJson()).toList());
+    await _prefs.setString(AppConstants.plantationRecordsStorageKey, encoded);
   }
 }

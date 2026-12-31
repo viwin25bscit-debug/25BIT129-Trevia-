@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/tree_species.dart';
 import '../services/local_storage_service.dart';
 import '../widgets/empty_state_view.dart';
+import 'plantation_records_screen.dart';
 import 'planting_list_screen.dart';
 import 'tree_detail_screen.dart';
 
@@ -122,6 +123,14 @@ class _TreesScreenState extends State<TreesScreen> {
     );
   }
 
+  void _openPlantationRecords() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlantationRecordsScreen(storage: widget.storage),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -133,6 +142,11 @@ class _TreesScreenState extends State<TreesScreen> {
       appBar: AppBar(
         title: const Text('Tree Catalogue'),
         actions: [
+          IconButton(
+            tooltip: 'Plantation Records',
+            onPressed: _openPlantationRecords,
+            icon: const Icon(Icons.assignment_outlined),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: IconButton(
