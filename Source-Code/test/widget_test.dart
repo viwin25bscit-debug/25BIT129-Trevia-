@@ -205,10 +205,21 @@ void main() {
     expect(find.text('North Campus Drip Setup'), findsOneWidget);
     expect(find.text('East Park Sapling Drive'), findsNothing);
 
-    // Join live ongoing event.
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Join').first);
+    // Register for live ongoing event.
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Register').first);
     await tester.pumpAndSettle();
-    expect(find.text('Going'), findsWidgets);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Participant name'),
+      'Riya Verma',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email or phone'),
+      'riya@trevia.org',
+    );
+    await tester.ensureVisible(find.text('Confirm Registration'));
+    await tester.tap(find.text('Confirm Registration'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registered'), findsWidgets);
 
     // Filter to completed events.
     await tester.tap(find.widgetWithText(FilterChip, 'Completed'));
@@ -286,5 +297,70 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('West Meadow Planting'), findsNothing);
+  });
+
+  testWidgets(
+      'Events screen handles registration, duplicate blocking, and withdrawal',
+      (tester) async {
+    await tester.pumpWidget(const RainWaterApp(skipIntro: true));
+    await tester.tap(find.text('Events'));
+    await tester.pumpAndSettle();
+
+    // Open pre-seeded registered event details.
+    await tester.tap(find.text('East Park Sapling Drive'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registered Participants (1)'), findsOneWidget);
+    expect(find.text('TREVIA Member'), findsOneWidget);
+
+    // Attempt duplicate registration with different casing & whitespace.
+    await tester.ensureVisible(find.text('Register Participant'));
+    await tester.tap(find.text('Register Participant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Participant name'),
+      'Duplicate User',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email or phone'),
+      '  MEMBER@TREVIA.APP  ',
+    );
+    await tester.ensureVisible(find.text('Confirm Registration'));
+    await tester.tap(find.text('Confirm Registration'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Already registered with this email or phone'),
+      findsOneWidget,
+    );
+
+    // Register with a unique contact.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Participant name'),
+      'Divya Menon',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email or phone'),
+      'divya@trevia.org',
+    );
+    await tester.ensureVisible(find.text('Confirm Registration'));
+    await tester.tap(find.text('Confirm Registration'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('33 / 50 volunteers joined'),
+      findsOneWidget,
+    );
+
+    // Withdraw Divya Menon from details sheet.
+    await tester.tap(find.text('East Park Sapling Drive'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registered Participants (2)'), findsOneWidget);
+    await tester.ensureVisible(find.text('Withdraw').first);
+    await tester.tap(find.text('Withdraw').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Withdraw'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('32 / 50 volunteers joined'),
+      findsOneWidget,
+    );
   });
 }

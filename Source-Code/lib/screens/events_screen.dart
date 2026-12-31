@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/event_registration.dart';
 import '../models/plantation_event.dart';
 import '../services/local_storage_service.dart';
 import '../utils/formatters.dart';
 import '../widgets/empty_state_view.dart';
 
 /// Displays upcoming, ongoing, and completed plantation events with
-/// search, status/category filters, RSVP toggles, and full create/edit/delete
-/// event management persisted locally.
+/// search, status/category filters, local create/edit/delete management,
+/// and participant registration/withdrawal with duplicate prevention.
 class EventsScreen extends StatefulWidget {
   const EventsScreen({super.key, this.storage});
 
@@ -20,24 +21,36 @@ class EventsScreen extends StatefulWidget {
 class _EventsScreenState extends State<EventsScreen> {
   final TextEditingController _searchController = TextEditingController();
   late List<PlantationEvent> _events;
-  late Set<String> _joinedEventIds;
+  late List<EventRegistration> _registrations;
   String _searchQuery = '';
   EventStatus? _statusFilter;
   EventCategory? _categoryFilter;
+  bool _registeredOnly = false;
 
   @override
   void initState() {
     super.initState();
     _events = widget.storage?.loadPlantationEvents() ??
         List<PlantationEvent>.from(plantationEventsData);
-    _joinedEventIds =
-        widget.storage?.loadJoinedEventIds() ?? <String>{'ev-1'};
+    _registrations = widget.storage?.loadEventRegistrations() ??
+        defaultEventRegistrations();
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  List<EventRegistration> _registrationsFor(String eventId) {
+    return _registrations.where((r) => r.eventId == eventId).toList();
+  }
+
+  bool _isRegistered(String eventId) => _registrationsFor(eventId).isNotEmpty;
+
+  int get _registeredEventCount {
+    final activeIds = _registrations.map((r) => r.eventId).toSet();
+    return _events.where((event) => activeIds.contains(event.id)).length;
   }
 
   int _countByStatus(EventStatus status) {
@@ -47,6 +60,7 @@ class _EventsScreenState extends State<EventsScreen> {
   List<PlantationEvent> get _filteredEvents {
     final query = _searchQuery.trim().toLowerCase();
     return _events.where((event) {
+      final matchesRegistered = !_registeredOnly || _isRegistered(event.id);
       final matchesStatus =
           _statusFilter == null || event.status == _statusFilter;
       final matchesCategory =
@@ -57,14 +71,18 @@ class _EventsScreenState extends State<EventsScreen> {
           event.organizer.toLowerCase().contains(query) ||
           event.category.label.toLowerCase().contains(query) ||
           event.status.label.toLowerCase().contains(query);
-      return matchesStatus && matchesCategory && matchesQuery;
+      return matchesRegistered &&
+          matchesStatus &&
+          matchesCategory &&
+          matchesQuery;
     }).toList();
   }
 
   bool get _hasFilters =>
       _searchQuery.isNotEmpty ||
       _statusFilter != null ||
-      _categoryFilter != null;
+      _categoryFilter != null ||
+      _registeredOnly;
 
   void _clearFilters() {
     _searchController.clear();
@@ -72,43 +90,154 @@ class _EventsScreenState extends State<EventsScreen> {
       _searchQuery = '';
       _statusFilter = null;
       _categoryFilter = null;
+      _registeredOnly = false;
     });
   }
 
   int _volunteerCountFor(PlantationEvent event) {
-    final isJoined = _joinedEventIds.contains(event.id);
     if (event.status == EventStatus.completed) {
       return event.volunteers;
     }
-    if (event.id == 'ev-1') {
-      return isJoined ? event.volunteers : event.volunteers - 1;
-    }
-    return event.volunteers + (isJoined ? 1 : 0);
+    final localCount = _registrationsFor(event.id).length;
+    final baseCount = event.id == 'ev-1'
+        ? (event.volunteers > 0 ? event.volunteers - 1 : 0)
+        : event.volunteers;
+    return baseCount + localCount;
   }
 
-  void _toggleJoin(PlantationEvent event) {
+  bool _isEventFull(PlantationEvent event) {
+    if (event.status == EventStatus.completed) {
+      return false;
+    }
+    return _volunteerCountFor(event) >= event.targetVolunteers;
+  }
+
+  Future<void> _persistRegistrations() async {
+    await widget.storage?.saveEventRegistrations(_registrations);
+    final joinedIds = _registrations.map((r) => r.eventId).toSet();
+    await widget.storage?.saveJoinedEventIds(joinedIds);
+  }
+
+  Future<void> _openRegistrationForm(PlantationEvent event) async {
     if (event.status == EventStatus.completed) {
       return;
     }
-    final alreadyJoined = _joinedEventIds.contains(event.id);
-    setState(() {
-      if (alreadyJoined) {
-        _joinedEventIds.remove(event.id);
-      } else {
-        _joinedEventIds.add(event.id);
+    if (_isEventFull(event)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${event.title} has reached volunteer capacity'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    final created = await showModalBottomSheet<EventRegistration>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _EventRegistrationSheet(
+        event: event,
+        existingRegistrations: _registrations,
+      ),
+    );
+    if (created == null) {
+      return;
+    }
+
+    // Final duplicate safeguard before mutating state.
+    if (EventRegistration.isDuplicate(
+      existing: _registrations,
+      eventId: event.id,
+      contact: created.contact,
+    )) {
+      if (!mounted) {
+        return;
       }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${created.contact} is already registered for ${event.title}',
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _registrations = [created, ..._registrations];
     });
-    widget.storage?.saveJoinedEventIds(_joinedEventIds);
+    await _persistRegistrations();
+    if (!mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          alreadyJoined
-              ? 'Removed RSVP for ${event.title}'
-              : 'Joined ${event.title}',
+          'Registered ${created.participantName} for ${event.title}',
         ),
         duration: const Duration(seconds: 2),
       ),
     );
+  }
+
+  Future<void> _confirmWithdrawRegistration(
+    PlantationEvent event,
+    EventRegistration registration,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Withdraw registration?'),
+        content: Text(
+          'Withdraw ${registration.participantName} (${registration.contact}) from "${event.title}"?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Withdraw'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+
+    setState(() {
+      _registrations =
+          _registrations.where((r) => r.id != registration.id).toList();
+    });
+    await _persistRegistrations();
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Withdrew ${registration.participantName} from ${event.title}',
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _handleRegisteredTap(PlantationEvent event) {
+    final regs = _registrationsFor(event.id);
+    if (regs.isEmpty) {
+      _openRegistrationForm(event);
+      return;
+    }
+    if (regs.length == 1) {
+      _confirmWithdrawRegistration(event, regs.first);
+      return;
+    }
+    _showEventDetails(event);
   }
 
   Future<void> _openAddEventForm() async {
@@ -188,10 +317,11 @@ class _EventsScreenState extends State<EventsScreen> {
     }
     setState(() {
       _events = _events.where((e) => e.id != event.id).toList();
-      _joinedEventIds.remove(event.id);
+      _registrations =
+          _registrations.where((r) => r.eventId != event.id).toList();
     });
     await widget.storage?.savePlantationEvents(_events);
-    await widget.storage?.saveJoinedEventIds(_joinedEventIds);
+    await _persistRegistrations();
     if (!mounted) {
       return;
     }
@@ -204,8 +334,9 @@ class _EventsScreenState extends State<EventsScreen> {
   }
 
   void _showEventDetails(PlantationEvent event) {
-    final isJoined = _joinedEventIds.contains(event.id);
+    final eventRegistrations = _registrationsFor(event.id);
     final volunteerCount = _volunteerCountFor(event);
+    final isFull = _isEventFull(event);
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -306,34 +437,86 @@ class _EventsScreenState extends State<EventsScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 20),
               if (event.status != EventStatus.completed) ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: isJoined
-                      ? OutlinedButton.icon(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                            _toggleJoin(event);
-                          },
-                          icon: const Icon(Icons.check_rounded),
-                          label: const Text('Going — Tap to Leave'),
-                        )
-                      : FilledButton.icon(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                            _toggleJoin(event);
-                          },
-                          icon: const Icon(Icons.event_available_rounded),
-                          label: Text(
-                            event.status == EventStatus.ongoing
-                                ? 'Join Live Event'
-                                : 'Join Event',
+                const SizedBox(height: 18),
+                Text(
+                  'Registered Participants (${eventRegistrations.length})',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (eventRegistrations.isEmpty)
+                  Text(
+                    'No local registrations yet. Tap Register to join.',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  )
+                else
+                  ...eventRegistrations.map(
+                    (reg) => Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        dense: true,
+                        leading: CircleAvatar(
+                          backgroundColor: colors.primaryContainer,
+                          child: Icon(
+                            Icons.person_rounded,
+                            size: 18,
+                            color: colors.onPrimaryContainer,
                           ),
                         ),
+                        title: Text(
+                          reg.participantName,
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${reg.role} • ${reg.contact}',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        trailing: TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            _confirmWithdrawRegistration(event, reg);
+                          },
+                          child: Text(
+                            'Withdraw',
+                            style: TextStyle(color: colors.error),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: isFull
+                        ? null
+                        : () {
+                            Navigator.of(context).pop();
+                            _openRegistrationForm(event);
+                          },
+                    icon: const Icon(Icons.how_to_reg_rounded),
+                    label: Text(
+                      isFull
+                          ? 'Event Full'
+                          : eventRegistrations.isEmpty
+                              ? (event.status == EventStatus.ongoing
+                                  ? 'Register for Live Event'
+                                  : 'Register for Event')
+                              : 'Register Participant',
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 10),
-              ],
+              ] else
+                const SizedBox(height: 20),
               Row(
                 children: [
                   Expanded(
@@ -377,6 +560,7 @@ class _EventsScreenState extends State<EventsScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final events = _filteredEvents;
+    final registeredCount = _registeredEventCount;
 
     return Scaffold(
       appBar: AppBar(
@@ -464,9 +648,28 @@ class _EventsScreenState extends State<EventsScreen> {
                         padding: const EdgeInsets.only(right: 8),
                         child: FilterChip(
                           label: const Text('All'),
-                          selected: _statusFilter == null,
-                          onSelected: (_) =>
-                              setState(() => _statusFilter = null),
+                          selected: _statusFilter == null && !_registeredOnly,
+                          onSelected: (_) => setState(() {
+                            _statusFilter = null;
+                            _registeredOnly = false;
+                          }),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          avatar: const Icon(
+                            Icons.how_to_reg_rounded,
+                            size: 16,
+                          ),
+                          label: Text(
+                            registeredCount > 0
+                                ? 'My Events ($registeredCount)'
+                                : 'My Events',
+                          ),
+                          selected: _registeredOnly,
+                          onSelected: (selected) =>
+                              setState(() => _registeredOnly = selected),
                         ),
                       ),
                       ...EventStatus.values.map(
@@ -525,10 +728,15 @@ class _EventsScreenState extends State<EventsScreen> {
                 Expanded(
                   child: events.isEmpty
                       ? EmptyStateView(
-                          icon: Icons.event_busy_rounded,
-                          title: 'No matching events',
-                          message:
-                              'Try a different keyword or reset your status and category filters.',
+                          icon: _registeredOnly
+                              ? Icons.how_to_reg_outlined
+                              : Icons.event_busy_rounded,
+                          title: _registeredOnly
+                              ? 'No registered events'
+                              : 'No matching events',
+                          message: _registeredOnly
+                              ? 'Register for an upcoming or ongoing event to see it here.'
+                              : 'Try a different keyword or reset your status and category filters.',
                           actionLabel: 'Clear filters',
                           onAction: _clearFilters,
                         )
@@ -542,8 +750,11 @@ class _EventsScreenState extends State<EventsScreen> {
                             return _EventCard(
                               event: event,
                               volunteerCount: _volunteerCountFor(event),
-                              isJoined: _joinedEventIds.contains(event.id),
-                              onToggleJoin: () => _toggleJoin(event),
+                              isRegistered: _isRegistered(event.id),
+                              isFull: _isEventFull(event),
+                              onRegister: () => _openRegistrationForm(event),
+                              onRegisteredTap: () =>
+                                  _handleRegisteredTap(event),
                               onEdit: () => _openEditEventForm(event),
                               onDelete: () => _deleteEvent(event),
                               onTap: () => _showEventDetails(event),
@@ -553,6 +764,203 @@ class _EventsScreenState extends State<EventsScreen> {
                 ),
               ],
             ),
+    );
+  }
+}
+
+class _EventRegistrationSheet extends StatefulWidget {
+  const _EventRegistrationSheet({
+    required this.event,
+    required this.existingRegistrations,
+  });
+
+  final PlantationEvent event;
+  final List<EventRegistration> existingRegistrations;
+
+  @override
+  State<_EventRegistrationSheet> createState() =>
+      _EventRegistrationSheetState();
+}
+
+class _EventRegistrationSheetState extends State<_EventRegistrationSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _contactController = TextEditingController();
+  String _selectedRole = eventVolunteerRoles.first;
+  String? _duplicateError;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _contactController.dispose();
+    super.dispose();
+  }
+
+  bool _isValidContact(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.contains('@')) {
+      final parts = trimmed.split('@');
+      return parts.length == 2 &&
+          parts.first.isNotEmpty &&
+          parts.last.contains('.');
+    }
+    final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
+    return digits.length >= 7;
+  }
+
+  void _submit() {
+    setState(() => _duplicateError = null);
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    final contact = _contactController.text.trim();
+    if (EventRegistration.isDuplicate(
+      existing: widget.existingRegistrations,
+      eventId: widget.event.id,
+      contact: contact,
+    )) {
+      setState(() {
+        _duplicateError =
+            'Already registered with this email or phone for ${widget.event.title}.';
+      });
+      return;
+    }
+
+    final registration = EventRegistration(
+      id: 'reg-${DateTime.now().microsecondsSinceEpoch}',
+      eventId: widget.event.id,
+      participantName: _nameController.text.trim(),
+      contact: contact,
+      role: _selectedRole,
+      registeredAt: DateTime.now(),
+    );
+    Navigator.of(context).pop(registration);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final viewInsets = MediaQuery.viewInsetsOf(context);
+
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + viewInsets.bottom),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Register for Event',
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${widget.event.title} • ${widget.event.dateLabel}',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _nameController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Participant name',
+                    hintText: 'e.g., Divya Menon',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  ),
+                  validator: (value) {
+                    if ((value ?? '').trim().isEmpty) {
+                      return 'Please enter your name';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _contactController,
+                  keyboardType: TextInputType.emailAddress,
+                  onChanged: (_) {
+                    if (_duplicateError != null) {
+                      setState(() => _duplicateError = null);
+                    }
+                  },
+                  decoration: const InputDecoration(
+                    labelText: 'Email or phone',
+                    hintText: 'e.g., name@example.com or 9876543210',
+                    prefixIcon: Icon(Icons.contact_mail_outlined),
+                  ),
+                  validator: (value) {
+                    final raw = (value ?? '').trim();
+                    if (raw.isEmpty) {
+                      return 'Please enter an email or phone number';
+                    }
+                    if (!_isValidContact(raw)) {
+                      return 'Enter a valid email or phone number';
+                    }
+                    if (EventRegistration.isDuplicate(
+                      existing: widget.existingRegistrations,
+                      eventId: widget.event.id,
+                      contact: raw,
+                    )) {
+                      return 'Already registered with this email or phone';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedRole,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Volunteer role',
+                    prefixIcon: Icon(Icons.badge_outlined),
+                  ),
+                  items: eventVolunteerRoles
+                      .map(
+                        (role) => DropdownMenuItem<String>(
+                          value: role,
+                          child: Text(role),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selectedRole = value);
+                    }
+                  },
+                ),
+                if (_duplicateError != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    _duplicateError!,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _submit,
+                    icon: const Icon(Icons.how_to_reg_rounded),
+                    label: const Text('Confirm Registration'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -978,8 +1386,10 @@ class _EventCard extends StatelessWidget {
   const _EventCard({
     required this.event,
     required this.volunteerCount,
-    required this.isJoined,
-    required this.onToggleJoin,
+    required this.isRegistered,
+    required this.isFull,
+    required this.onRegister,
+    required this.onRegisteredTap,
     required this.onEdit,
     required this.onDelete,
     required this.onTap,
@@ -987,8 +1397,10 @@ class _EventCard extends StatelessWidget {
 
   final PlantationEvent event;
   final int volunteerCount;
-  final bool isJoined;
-  final VoidCallback onToggleJoin;
+  final bool isRegistered;
+  final bool isFull;
+  final VoidCallback onRegister;
+  final VoidCallback onRegisteredTap;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onTap;
@@ -1119,16 +1531,21 @@ class _EventCard extends StatelessWidget {
                       size: 20,
                       color: colors.primary,
                     )
-                  else if (isJoined)
+                  else if (isRegistered)
                     FilledButton.tonalIcon(
-                      onPressed: onToggleJoin,
+                      onPressed: onRegisteredTap,
                       icon: const Icon(Icons.check_rounded, size: 16),
-                      label: const Text('Going'),
+                      label: const Text('Registered'),
+                    )
+                  else if (isFull)
+                    const OutlinedButton(
+                      onPressed: null,
+                      child: Text('Full'),
                     )
                   else
                     OutlinedButton(
-                      onPressed: onToggleJoin,
-                      child: const Text('Join'),
+                      onPressed: onRegister,
+                      child: const Text('Register'),
                     ),
                 ],
               ),

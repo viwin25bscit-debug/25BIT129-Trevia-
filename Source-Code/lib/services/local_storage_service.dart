@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_constants.dart';
 import '../models/calculation_record.dart';
+import '../models/event_registration.dart';
 import '../models/plantation_event.dart';
 import '../models/plantation_record.dart';
 
@@ -194,5 +195,38 @@ class LocalStorageService {
   Future<void> savePlantationEvents(List<PlantationEvent> events) async {
     final encoded = jsonEncode(events.map((e) => e.toJson()).toList());
     await _prefs.setString(AppConstants.plantationEventsStorageKey, encoded);
+  }
+
+  List<EventRegistration> loadEventRegistrations() {
+    final raw = _prefs.getString(AppConstants.eventRegistrationsStorageKey);
+    if (raw == null) {
+      return defaultEventRegistrations();
+    }
+    if (raw.isEmpty) {
+      return <EventRegistration>[];
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return defaultEventRegistrations();
+      }
+      return decoded
+          .whereType<Map<Object?, Object?>>()
+          .map(
+            (item) => EventRegistration.fromJson(
+              item.map((key, value) => MapEntry(key.toString(), value)),
+            ),
+          )
+          .toList();
+    } on FormatException {
+      return defaultEventRegistrations();
+    }
+  }
+
+  Future<void> saveEventRegistrations(
+    List<EventRegistration> registrations,
+  ) async {
+    final encoded = jsonEncode(registrations.map((r) => r.toJson()).toList());
+    await _prefs.setString(AppConstants.eventRegistrationsStorageKey, encoded);
   }
 }
