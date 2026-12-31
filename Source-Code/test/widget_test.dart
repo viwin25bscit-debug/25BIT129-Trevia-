@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:rainwater_calculator/app.dart';
@@ -47,7 +48,7 @@ void main() {
 
     await tester.tap(find.text('Trees'));
     await tester.pumpAndSettle();
-    expect(find.text('Tree Planting Tracker'), findsOneWidget);
+    expect(find.text('Tree Catalogue'), findsOneWidget);
 
     await tester.tap(find.text('Events'));
     await tester.pumpAndSettle();
@@ -60,5 +61,26 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Your Profile'), findsOneWidget);
+  });
+
+  testWidgets('Tree catalogue supports search and category filtering', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const RainWaterApp(skipIntro: true));
+    await tester.tap(find.text('Trees'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Neem'), findsOneWidget);
+
+    // Filter by category chip.
+    await tester.tap(find.widgetWithText(FilterChip, 'Fruit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mango'), findsOneWidget);
+    expect(find.text('Neem'), findsNothing);
+
+    // Search narrows down further.
+    await tester.enterText(find.byType(TextField), 'Mango');
+    await tester.pumpAndSettle();
+    expect(find.text('1 species found'), findsOneWidget);
   });
 }
