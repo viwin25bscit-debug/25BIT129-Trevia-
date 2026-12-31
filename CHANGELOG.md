@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7524816] - 2026-12-31 12:18:36 IST
+
+- **Progression**: `56b2af3` --> `4715d95` --> `7524816`
+- **Old Commit Hash**: `56b2af3`
+- **New Commit Hash**: `7524816`
+- **Timestamp (IST)**: `2026-12-31 12:18:36 IST`
+- **Commit Message**: `feat(trees): add local favourites and planting quantity manager`
+
+### Progression Summary
+Added `plantingPlanStorageKey` in `app_constants.dart` and JSON quantity persistence (`loadPlantingQuantities` / `savePlantingQuantities`) in `LocalStorageService`.
+Created `PlantingListScreen` with Planting List and Favourites tabs, total saplings and CO₂ KPI cards, quantity steppers, and a Clear All confirmation dialog.
+Integrated `Add to Plan` / inline quantity controls into `TreeDetailScreen` and a badged Planting List shortcut button into `TreesScreen`.
+Updated `test/widget_test.dart` to cover quantity updates and `PlantingListScreen`; `flutter analyze` passed and 5/5 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [56b2af3] - 2026-12-31 12:14:24 IST
 
 - **Progression**: `4e887e5` --> `6cef7a2` --> `56b2af3`
