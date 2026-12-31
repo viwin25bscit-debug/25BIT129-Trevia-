@@ -363,4 +363,67 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('Community feed filters posts, publishes updates, and likes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const RainWaterApp(skipIntro: true));
+    await tester.tap(find.text('Community'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TREVIA Community'), findsOneWidget);
+    expect(
+      find.text('East Park Sapling Drive — Volunteer Check-in'),
+      findsOneWidget,
+    );
+
+    // Filter to Activity posts only.
+    await tester.tap(find.widgetWithText(FilterChip, 'Activity'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('45 Neem Saplings Planted in North Campus'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('East Park Sapling Drive — Volunteer Check-in'),
+      findsNothing,
+    );
+
+    // Clear filters and publish a new offline update.
+    await tester.tap(find.widgetWithText(FilterChip, 'All'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('New Post'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Headline'),
+      'West Park Mulching Done',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Update details'),
+      'Completed organic mulching around 30 saplings today.',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location (optional)'),
+      'West Park',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Saplings (optional)'),
+      '30',
+    );
+    await tester.ensureVisible(find.text('Publish Post'));
+    await tester.tap(find.text('Publish Post'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Activity'));
+    await tester.pumpAndSettle();
+    expect(find.text('West Park Mulching Done'), findsOneWidget);
+    expect(find.text('30 saplings'), findsOneWidget);
+
+    // Wait for publish SnackBar to dismiss, then toggle like on the new post.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('0').first);
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsWidgets);
+  });
 }

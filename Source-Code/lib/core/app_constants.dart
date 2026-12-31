@@ -17,6 +17,7 @@ abstract final class AppConstants {
   static const String eventRegistrationsStorageKey =
       'trevia_event_registrations_v1';
   static const String joinedEventsStorageKey = 'trevia_joined_events_v1';
+  static const String communityPostsStorageKey = 'trevia_community_posts_v1';
 
   // Unit conversion factors.
   static const double sqFtToSqM = 0.092903;

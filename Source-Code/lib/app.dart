@@ -69,7 +69,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
       ),
       TreesScreen(storage: widget.storage),
       EventsScreen(storage: widget.storage),
-      const CommunityScreen(),
+      CommunityScreen(storage: widget.storage),
       const ProfileScreen(),
     ];
 

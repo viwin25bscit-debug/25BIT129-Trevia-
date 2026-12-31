@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_constants.dart';
 import '../models/calculation_record.dart';
+import '../models/community_post.dart';
 import '../models/event_registration.dart';
 import '../models/plantation_event.dart';
 import '../models/plantation_record.dart';
@@ -228,5 +229,36 @@ class LocalStorageService {
   ) async {
     final encoded = jsonEncode(registrations.map((r) => r.toJson()).toList());
     await _prefs.setString(AppConstants.eventRegistrationsStorageKey, encoded);
+  }
+
+  List<CommunityPost> loadCommunityPosts() {
+    final raw = _prefs.getString(AppConstants.communityPostsStorageKey);
+    if (raw == null) {
+      return defaultCommunityPosts();
+    }
+    if (raw.isEmpty) {
+      return <CommunityPost>[];
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return defaultCommunityPosts();
+      }
+      return decoded
+          .whereType<Map<Object?, Object?>>()
+          .map(
+            (item) => CommunityPost.fromJson(
+              item.map((key, value) => MapEntry(key.toString(), value)),
+            ),
+          )
+          .toList();
+    } on FormatException {
+      return defaultCommunityPosts();
+    }
+  }
+
+  Future<void> saveCommunityPosts(List<CommunityPost> posts) async {
+    final encoded = jsonEncode(posts.map((p) => p.toJson()).toList());
+    await _prefs.setString(AppConstants.communityPostsStorageKey, encoded);
   }
 }
