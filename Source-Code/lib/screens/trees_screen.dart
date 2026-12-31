@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/tree_species.dart';
+import '../services/local_storage_service.dart';
 import '../widgets/empty_state_view.dart';
+import 'tree_detail_screen.dart';
 
-/// Searchable, filterable tree catalogue with stylized botanical imagery
-/// and detailed species info sheets.
+/// Searchable, filterable tree catalogue with persistent favourites and
+/// navigation to [TreeDetailScreen].
 class TreesScreen extends StatefulWidget {
-  const TreesScreen({super.key});
+  const TreesScreen({super.key, this.storage});
+
+  final LocalStorageService? storage;
 
   @override
   State<TreesScreen> createState() => _TreesScreenState();
@@ -14,19 +18,29 @@ class TreesScreen extends StatefulWidget {
 
 class _TreesScreenState extends State<TreesScreen> {
   final TextEditingController _searchController = TextEditingController();
+  late Set<String> _favouriteIds;
   String _searchQuery = '';
   TreeCategory? _selectedCategory;
+  bool _favouritesOnly = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _favouriteIds = widget.storage?.loadFavouriteTreeIds() ?? <String>{};
+  }
 
   List<TreeSpecies> get _filteredTrees {
     final query = _searchQuery.trim().toLowerCase();
     return treeCatalogueData.where((tree) {
+      final matchesFavourite =
+          !_favouritesOnly || _favouriteIds.contains(tree.id);
       final matchesCategory =
           _selectedCategory == null || tree.category == _selectedCategory;
       final matchesQuery = query.isEmpty ||
           tree.commonName.toLowerCase().contains(query) ||
           tree.scientificName.toLowerCase().contains(query) ||
           tree.category.label.toLowerCase().contains(query);
-      return matchesCategory && matchesQuery;
+      return matchesFavourite && matchesCategory && matchesQuery;
     }).toList();
   }
 
@@ -36,119 +50,33 @@ class _TreesScreenState extends State<TreesScreen> {
     super.dispose();
   }
 
+  void _setFavourite(String treeId, bool isFavourite) {
+    setState(() {
+      if (isFavourite) {
+        _favouriteIds.add(treeId);
+      } else {
+        _favouriteIds.remove(treeId);
+      }
+    });
+    widget.storage?.saveFavouriteTreeIds(_favouriteIds);
+  }
+
   void _clearFilters() {
     _searchController.clear();
     setState(() {
       _searchQuery = '';
       _selectedCategory = null;
+      _favouritesOnly = false;
     });
   }
 
-  void _showTreeDetails(TreeSpecies tree) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _TreeImageBanner(tree: tree, height: 150),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          tree.commonName,
-                          style: textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          tree.scientificName,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                            fontStyle: FontStyle.italic,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Chip(label: Text(tree.category.label)),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                tree.description,
-                style: textTheme.bodyMedium?.copyWith(height: 1.45),
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  _CareBadge(
-                    icon: Icons.water_drop_outlined,
-                    label: 'Water',
-                    value: tree.waterNeed,
-                  ),
-                  _CareBadge(
-                    icon: Icons.wb_sunny_outlined,
-                    label: 'Sun',
-                    value: tree.sunlight,
-                  ),
-                  _CareBadge(
-                    icon: Icons.speed_rounded,
-                    label: 'Growth',
-                    value: tree.growthRate,
-                  ),
-                  _CareBadge(
-                    icon: Icons.height_rounded,
-                    label: 'Height',
-                    value: tree.heightRange,
-                  ),
-                  _CareBadge(
-                    icon: Icons.cloud_done_outlined,
-                    label: 'CO₂ / yr',
-                    value: '${tree.co2PerYearKg} kg',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Text(
-                'Key Benefits',
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: tree.benefits
-                    .map(
-                      (benefit) => Chip(
-                        avatar: Icon(
-                          Icons.check_circle_outline,
-                          size: 16,
-                          color: colors.primary,
-                        ),
-                        label: Text(benefit),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-          ),
+  void _openTreeDetails(TreeSpecies tree) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TreeDetailScreen(
+          tree: tree,
+          isFavourite: _favouriteIds.contains(tree.id),
+          onToggleFavourite: (isFav) => _setFavourite(tree.id, isFav),
         ),
       ),
     );
@@ -201,9 +129,30 @@ class _TreesScreenState extends State<TreesScreen> {
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
                     label: const Text('All'),
-                    selected: _selectedCategory == null,
-                    onSelected: (_) =>
-                        setState(() => _selectedCategory = null),
+                    selected: _selectedCategory == null && !_favouritesOnly,
+                    onSelected: (_) => setState(() {
+                      _selectedCategory = null;
+                      _favouritesOnly = false;
+                    }),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    avatar: Icon(
+                      _favouritesOnly
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      size: 16,
+                    ),
+                    label: Text(
+                      _favouriteIds.isEmpty
+                          ? 'Favourites'
+                          : 'Favourites (${_favouriteIds.length})',
+                    ),
+                    selected: _favouritesOnly,
+                    onSelected: (selected) =>
+                        setState(() => _favouritesOnly = selected),
                   ),
                 ),
                 ...TreeCategory.values.map(
@@ -226,14 +175,16 @@ class _TreesScreenState extends State<TreesScreen> {
             child: Row(
               children: [
                 Text(
-                  '${trees.length} ${trees.length == 1 ? 'species' : 'species'} found',
+                  '${trees.length} species found',
                   style: textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const Spacer(),
-                if (_searchQuery.isNotEmpty || _selectedCategory != null)
+                if (_searchQuery.isNotEmpty ||
+                    _selectedCategory != null ||
+                    _favouritesOnly)
                   TextButton(
                     onPressed: _clearFilters,
                     child: const Text('Clear filters'),
@@ -244,10 +195,15 @@ class _TreesScreenState extends State<TreesScreen> {
           Expanded(
             child: trees.isEmpty
                 ? EmptyStateView(
-                    icon: Icons.search_off_rounded,
-                    title: 'No matching trees',
-                    message:
-                        'Try a different species name or reset your category filter.',
+                    icon: _favouritesOnly
+                        ? Icons.favorite_border_rounded
+                        : Icons.search_off_rounded,
+                    title: _favouritesOnly
+                        ? 'No favourite trees yet'
+                        : 'No matching trees',
+                    message: _favouritesOnly
+                        ? 'Tap the heart icon on any tree to save it to your favourites.'
+                        : 'Try a different species name or reset your category filter.',
                     actionLabel: 'Clear filters',
                     onAction: _clearFilters,
                   )
@@ -257,9 +213,12 @@ class _TreesScreenState extends State<TreesScreen> {
                     separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, index) {
                       final tree = trees[index];
+                      final isFav = _favouriteIds.contains(tree.id);
                       return _TreeCatalogueCard(
                         tree: tree,
-                        onTap: () => _showTreeDetails(tree),
+                        isFavourite: isFav,
+                        onToggleFavourite: () => _setFavourite(tree.id, !isFav),
+                        onTap: () => _openTreeDetails(tree),
                       );
                     },
                   ),
@@ -271,9 +230,16 @@ class _TreesScreenState extends State<TreesScreen> {
 }
 
 class _TreeCatalogueCard extends StatelessWidget {
-  const _TreeCatalogueCard({required this.tree, required this.onTap});
+  const _TreeCatalogueCard({
+    required this.tree,
+    required this.isFavourite,
+    required this.onToggleFavourite,
+    required this.onTap,
+  });
 
   final TreeSpecies tree;
+  final bool isFavourite;
+  final VoidCallback onToggleFavourite;
   final VoidCallback onTap;
 
   @override
@@ -288,7 +254,12 @@ class _TreeCatalogueCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _TreeImageBanner(tree: tree, height: 120),
+            _TreeImageBanner(
+              tree: tree,
+              height: 124,
+              isFavourite: isFavourite,
+              onToggleFavourite: onToggleFavourite,
+            ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -351,68 +322,101 @@ class _TreeCatalogueCard extends StatelessWidget {
 }
 
 class _TreeImageBanner extends StatelessWidget {
-  const _TreeImageBanner({required this.tree, required this.height});
+  const _TreeImageBanner({
+    required this.tree,
+    required this.height,
+    required this.isFavourite,
+    required this.onToggleFavourite,
+  });
 
   final TreeSpecies tree;
   final double height;
+  final bool isFavourite;
+  final VoidCallback onToggleFavourite;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [tree.bannerStart, tree.bannerEnd],
+    return Hero(
+      tag: 'tree-banner-${tree.id}',
+      child: Container(
+        height: height,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [tree.bannerStart, tree.bannerEnd],
+          ),
         ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -18,
-            bottom: -18,
-            child: Icon(
-              tree.icon,
-              size: height * 0.95,
-              color: Colors.white.withValues(alpha: 0.16),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -18,
+              bottom: -18,
+              child: Icon(
+                tree.icon,
+                size: height * 0.95,
+                color: Colors.white.withValues(alpha: 0.16),
+              ),
             ),
-          ),
-          Center(
-            child: Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.35),
+            Center(
+              child: Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Icon(tree.icon, color: Colors.white, size: 32),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              left: 12,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.28),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  tree.category.label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              child: Icon(tree.icon, color: Colors.white, size: 32),
             ),
-          ),
-          Positioned(
-            top: 12,
-            left: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.28),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                tree.category.label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+            Positioned(
+              top: 6,
+              right: 6,
+              child: Material(
+                color: Colors.black.withValues(alpha: 0.26),
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: isFavourite
+                      ? 'Remove from favourites'
+                      : 'Add to favourites',
+                  onPressed: onToggleFavourite,
+                  icon: Icon(
+                    isFavourite
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    color:
+                        isFavourite ? const Color(0xFFFFCDD2) : Colors.white,
+                    size: 20,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -445,56 +449,6 @@ class _InfoTag extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: colors.onSurfaceVariant,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CareBadge extends StatelessWidget {
-  const _CareBadge({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: colors.primary),
-          const SizedBox(width: 6),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              Text(
-                value,
-                style: textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
           ),
         ],
       ),

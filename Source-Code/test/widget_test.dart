@@ -83,4 +83,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1 species found'), findsOneWidget);
   });
+
+  testWidgets('Tree detail screen shows benefits, instructions, and favourites',
+      (tester) async {
+    await tester.pumpWidget(const RainWaterApp(skipIntro: true));
+    await tester.tap(find.text('Trees'));
+    await tester.pumpAndSettle();
+
+    // Open Neem detail screen.
+    await tester.tap(find.text('Neem'));
+    await tester.pumpAndSettle();
+    expect(find.text('Benefits'), findsOneWidget);
+    expect(find.text('Planting Instructions'), findsOneWidget);
+    expect(find.text('Add to Favourites'), findsOneWidget);
+
+    // Toggle favourite and return to catalogue.
+    await tester.tap(find.text('Add to Favourites'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved in Favourites'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Filter to favourites only.
+    await tester.tap(find.widgetWithText(FilterChip, 'Favourites (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Neem'), findsOneWidget);
+    expect(find.text('Banyan'), findsNothing);
+  });
 }

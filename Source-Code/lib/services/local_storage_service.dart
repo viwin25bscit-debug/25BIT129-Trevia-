@@ -75,4 +75,16 @@ class LocalStorageService {
   Future<void> saveOnboardingComplete(bool completed) async {
     await _prefs.setBool(AppConstants.onboardingCompleteStorageKey, completed);
   }
+
+  Set<String> loadFavouriteTreeIds() {
+    final list = _prefs.getStringList(AppConstants.favouriteTreesStorageKey);
+    return list == null ? <String>{} : list.toSet();
+  }
+
+  Future<void> saveFavouriteTreeIds(Set<String> ids) async {
+    await _prefs.setStringList(
+      AppConstants.favouriteTreesStorageKey,
+      ids.toList(),
+    );
+  }
 }
