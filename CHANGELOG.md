@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e8482ac] - 2026-12-31 11:55:07 IST
+
+- **Progression**: `d9303d4` --> `84dbfd0` --> `e8482ac`
+- **Old Commit Hash**: `d9303d4`
+- **New Commit Hash**: `e8482ac`
+- **Timestamp (IST)**: `2026-12-31 11:55:07 IST`
+- **Commit Message**: `feat(theme): apply TREVIA Material 3 forest green and leaf green design system`
+
+### Progression Summary
+Updated `Source-Code/lib/theme/app_theme.dart` with TREVIA's Material 3 Forest Green (`#1B4D3E`) and Leaf Green (`#4CAF50` / `#2E7D32`) palette.
+Configured both light (`#F3F7F4`) and dark (`#0E1512`) `ColorScheme` definitions with accessible surface and container contrast.
+Styled AppBar, Card, NavigationBar, FilledButton, OutlinedButton, InputDecoration, Chip, Divider, and SnackBar themes consistently.
+Verified `flutter analyze` passed with no issues found and `flutter test` passed (1/1 test).
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [d9303d4] - 2026-12-31 11:50:36 IST
 
 - **Progression**: `85ca87b` --> `a7cd201` --> `d9303d4`
