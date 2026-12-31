@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4d3ca9a] - 2026-12-31 11:58:48 IST
+
+- **Progression**: `e8482ac` --> `a87a8e4` --> `4d3ca9a`
+- **Old Commit Hash**: `e8482ac`
+- **New Commit Hash**: `4d3ca9a`
+- **Timestamp (IST)**: `2026-12-31 11:58:48 IST`
+- **Commit Message**: `feat(onboarding): add branded TREVIA splash screen and onboarding flow`
+
+### Progression Summary
+Added the branded `SplashScreen` with Forest Green to Leaf Green gradient, animated emblem, and automatic handoff timer.
+Added a 3-page `OnboardingScreen` explaining TREVIA with Skip, Next, and Get started controls and dot indicators.
+Persisted onboarding completion in `LocalStorageService` and wired the splash → onboarding → home shell flow in `main.dart` and `app.dart`.
+Updated `test/widget_test.dart` to verify both the intro transition and direct shell navigation; `flutter analyze` passed and 2/2 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [e8482ac] - 2026-12-31 11:55:07 IST
 
 - **Progression**: `d9303d4` --> `84dbfd0` --> `e8482ac`
