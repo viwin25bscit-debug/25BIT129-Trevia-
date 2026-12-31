@@ -151,4 +151,16 @@ class LocalStorageService {
     final encoded = jsonEncode(records.map((r) => r.toJson()).toList());
     await _prefs.setString(AppConstants.plantationRecordsStorageKey, encoded);
   }
+
+  Set<String> loadJoinedEventIds() {
+    final list = _prefs.getStringList(AppConstants.joinedEventsStorageKey);
+    return list == null ? <String>{'ev-1'} : list.toSet();
+  }
+
+  Future<void> saveJoinedEventIds(Set<String> ids) async {
+    await _prefs.setStringList(
+      AppConstants.joinedEventsStorageKey,
+      ids.toList(),
+    );
+  }
 }

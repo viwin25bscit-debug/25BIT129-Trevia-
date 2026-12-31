@@ -52,7 +52,7 @@ void main() {
 
     await tester.tap(find.text('Events'));
     await tester.pumpAndSettle();
-    expect(find.text('Planting Events'), findsOneWidget);
+    expect(find.text('Plantation Events'), findsOneWidget);
 
     await tester.tap(find.text('Community'));
     await tester.pumpAndSettle();
@@ -187,5 +187,38 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.text('No plantation records yet'), findsOneWidget);
+  });
+
+  testWidgets('Events screen filters upcoming, ongoing, and completed events', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const RainWaterApp(skipIntro: true));
+    await tester.tap(find.text('Events'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Plantation Events'), findsOneWidget);
+    expect(find.text('East Park Sapling Drive'), findsOneWidget);
+
+    // Filter to ongoing events.
+    await tester.tap(find.widgetWithText(FilterChip, 'Ongoing'));
+    await tester.pumpAndSettle();
+    expect(find.text('North Campus Drip Setup'), findsOneWidget);
+    expect(find.text('East Park Sapling Drive'), findsNothing);
+
+    // Join live ongoing event.
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Join').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Going'), findsWidgets);
+
+    // Filter to completed events.
+    await tester.tap(find.widgetWithText(FilterChip, 'Completed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lakefront Canopy Drive'), findsOneWidget);
+    expect(find.text('North Campus Drip Setup'), findsNothing);
+
+    // Open event detail sheet.
+    await tester.tap(find.text('Lakefront Canopy Drive'));
+    await tester.pumpAndSettle();
+    expect(find.text('Organizer: Ananya Nair'), findsOneWidget);
   });
 }

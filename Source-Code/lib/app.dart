@@ -68,7 +68,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
         onCalculate: () => setState(() => _selectedIndex = AppTabs.trees),
       ),
       TreesScreen(storage: widget.storage),
-      const EventsScreen(),
+      EventsScreen(storage: widget.storage),
       const CommunityScreen(),
       const ProfileScreen(),
     ];
