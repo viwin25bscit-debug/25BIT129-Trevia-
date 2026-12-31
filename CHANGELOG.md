@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c1d6d36] - 2026-12-31 13:21:55 IST
+
+- **Progression**: `7f1cffa` --> `d40ffd6` --> `c1d6d36`
+- **Old Commit Hash**: `7f1cffa`
+- **New Commit Hash**: `c1d6d36`
+- **Timestamp (IST)**: `2026-12-31 13:21:55 IST`
+- **Commit Message**: `feat(settings): add theme, notifications, language, privacy, and about screen`
+
+### Progression Summary
+Added `appTitle: 'TREVIA'`, `appVersion: '1.0.0'`, notification/language storage keys in `app_constants.dart`, and corresponding helpers plus `resetLocalData()` in `LocalStorageService`.
+Created `Source-Code/lib/screens/settings_screen.dart` with live `SegmentedButton<ThemeMode>`, notification switches, language picker dialog, Privacy Policy dialog, Reset Local Data confirmation, and About TREVIA section.
+Wired persisted `ThemeMode` into `app.dart` and added a Settings & About button in `ProfileScreen`.
+Added a widget test in `Source-Code/test/widget_test.dart` covering theme switching, language selection, privacy, and version info; `flutter analyze` passed and 15/15 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [7f1cffa] - 2026-12-31 13:11:31 IST
 
 - **Progression**: `7330a6e` --> `f0737d1` --> `7f1cffa`
