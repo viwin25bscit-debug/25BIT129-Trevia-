@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d9303d4] - 2026-12-31 11:50:36 IST
+
+- **Progression**: `85ca87b` --> `a7cd201` --> `d9303d4`
+- **Old Commit Hash**: `85ca87b`
+- **New Commit Hash**: `d9303d4`
+- **Timestamp (IST)**: `2026-12-31 11:50:36 IST`
+- **Commit Message**: `feat(architecture): add models, services, controllers, and reusable widgets`
+
+### Progression Summary
+Added the modular Flutter architecture under `Source-Code/lib/`: `core/app_constants.dart`, `routes/app_tabs.dart`, `models/calculation_record.dart`, and `models/guide_content.dart`.
+Added pure calculation and formatting helpers in `utils/rainwater_formula.dart` and `utils/formatters.dart`.
+Added offline-first persistence (`services/local_storage_service.dart`) and `ChangeNotifier` controllers (`calculation_controller.dart`, `settings_controller.dart`).
+Added reusable UI components (`MetricCard`, `ResultSummaryCard`, `EmptyStateView`, `CalculationDetailSheet`) and verified `flutter analyze` passed with no issues.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [85ca87b] - 2026-12-31 11:45:09 IST
 
 - **Progression**: `f7529dc` --> `85ca87b`
