@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [56b2af3] - 2026-12-31 12:14:24 IST
+
+- **Progression**: `4e887e5` --> `6cef7a2` --> `56b2af3`
+- **Old Commit Hash**: `4e887e5`
+- **New Commit Hash**: `56b2af3`
+- **Timestamp (IST)**: `2026-12-31 12:14:24 IST`
+- **Commit Message**: `feat(trees): add tree detail screen, planting instructions, and persistent favourites`
+
+### Progression Summary
+Added full-screen `TreeDetailScreen` with collapsible botanical `Hero` banner, care metrics, benefits card, numbered planting instructions, and bottom favourite toggle.
+Extended `TreeSpecies` in `tree_species.dart` with 4 practical planting instruction steps for all 8 species.
+Added persistent favourites storage via `LocalStorageService` and wired heart toggles plus a `Favourites` filter chip into `TreesScreen` and `app.dart`.
+Added a widget test in `test/widget_test.dart` covering the detail view and favourites filter; `flutter analyze` passed and 5/5 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [4e887e5] - 2026-12-31 12:10:24 IST
 
 - **Progression**: `05f33a7` --> `c81aa0d` --> `4e887e5`
