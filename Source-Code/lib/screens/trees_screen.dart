@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/tree_species.dart';
 import '../services/local_storage_service.dart';
 import '../widgets/empty_state_view.dart';
+import 'planting_list_screen.dart';
 import 'tree_detail_screen.dart';
 
 /// Searchable, filterable tree catalogue with persistent favourites and
@@ -19,6 +20,7 @@ class TreesScreen extends StatefulWidget {
 class _TreesScreenState extends State<TreesScreen> {
   final TextEditingController _searchController = TextEditingController();
   late Set<String> _favouriteIds;
+  late Map<String, int> _plantingQuantities;
   String _searchQuery = '';
   TreeCategory? _selectedCategory;
   bool _favouritesOnly = false;
@@ -27,7 +29,12 @@ class _TreesScreenState extends State<TreesScreen> {
   void initState() {
     super.initState();
     _favouriteIds = widget.storage?.loadFavouriteTreeIds() ?? <String>{};
+    _plantingQuantities =
+        widget.storage?.loadPlantingQuantities() ?? <String, int>{};
   }
+
+  int get _totalPlannedSaplings =>
+      _plantingQuantities.values.fold<int>(0, (sum, count) => sum + count);
 
   List<TreeSpecies> get _filteredTrees {
     final query = _searchQuery.trim().toLowerCase();
@@ -61,6 +68,22 @@ class _TreesScreenState extends State<TreesScreen> {
     widget.storage?.saveFavouriteTreeIds(_favouriteIds);
   }
 
+  void _setQuantity(String treeId, int quantity) {
+    setState(() {
+      if (quantity <= 0) {
+        _plantingQuantities.remove(treeId);
+      } else {
+        _plantingQuantities[treeId] = quantity;
+      }
+    });
+    widget.storage?.savePlantingQuantities(_plantingQuantities);
+  }
+
+  void _clearPlan() {
+    setState(() => _plantingQuantities.clear());
+    widget.storage?.savePlantingQuantities(_plantingQuantities);
+  }
+
   void _clearFilters() {
     _searchController.clear();
     setState(() {
@@ -77,6 +100,23 @@ class _TreesScreenState extends State<TreesScreen> {
           tree: tree,
           isFavourite: _favouriteIds.contains(tree.id),
           onToggleFavourite: (isFav) => _setFavourite(tree.id, isFav),
+          initialQuantity: _plantingQuantities[tree.id] ?? 0,
+          onChangeQuantity: (qty) => _setQuantity(tree.id, qty),
+        ),
+      ),
+    );
+  }
+
+  void _openPlantingList() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlantingListScreen(
+          initialFavouriteIds: _favouriteIds,
+          initialQuantities: _plantingQuantities,
+          onToggleFavourite: _setFavourite,
+          onSetQuantity: _setQuantity,
+          onClearPlan: _clearPlan,
+          onOpenTree: _openTreeDetails,
         ),
       ),
     );
@@ -87,10 +127,25 @@ class _TreesScreenState extends State<TreesScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final trees = _filteredTrees;
+    final totalPlanned = _totalPlannedSaplings;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tree Catalogue'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: IconButton(
+              tooltip: 'Favourites & Planting List',
+              onPressed: _openPlantingList,
+              icon: Badge(
+                isLabelVisible: totalPlanned > 0,
+                label: Text('$totalPlanned'),
+                child: const Icon(Icons.playlist_add_check_rounded),
+              ),
+            ),
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(68),
           child: Padding(

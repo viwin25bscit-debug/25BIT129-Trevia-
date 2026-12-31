@@ -10,11 +10,15 @@ class TreeDetailScreen extends StatefulWidget {
     required this.tree,
     required this.isFavourite,
     required this.onToggleFavourite,
+    this.initialQuantity = 0,
+    this.onChangeQuantity,
   });
 
   final TreeSpecies tree;
   final bool isFavourite;
   final ValueChanged<bool> onToggleFavourite;
+  final int initialQuantity;
+  final ValueChanged<int>? onChangeQuantity;
 
   @override
   State<TreeDetailScreen> createState() => _TreeDetailScreenState();
@@ -22,11 +26,19 @@ class TreeDetailScreen extends StatefulWidget {
 
 class _TreeDetailScreenState extends State<TreeDetailScreen> {
   late bool _isFavourite;
+  late int _quantity;
 
   @override
   void initState() {
     super.initState();
     _isFavourite = widget.isFavourite;
+    _quantity = widget.initialQuantity;
+  }
+
+  void _updateQuantity(int nextValue) {
+    final sanitized = nextValue < 0 ? 0 : nextValue;
+    setState(() => _quantity = sanitized);
+    widget.onChangeQuantity?.call(sanitized);
   }
 
   void _toggleFavourite() {
@@ -287,16 +299,62 @@ class _TreeDetailScreenState extends State<TreeDetailScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: FilledButton.icon(
-            onPressed: _toggleFavourite,
-            icon: Icon(
-              _isFavourite
-                  ? Icons.favorite_rounded
-                  : Icons.favorite_border_rounded,
-            ),
-            label: Text(
-              _isFavourite ? 'Saved in Favourites' : 'Add to Favourites',
-            ),
+          child: Row(
+            children: [
+              if (widget.onChangeQuantity != null) ...[
+                if (_quantity == 0)
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => _updateQuantity(1),
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Add to Plan'),
+                    ),
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainer,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Decrease quantity',
+                          onPressed: () => _updateQuantity(_quantity - 1),
+                          icon: const Icon(Icons.remove_rounded),
+                        ),
+                        Text(
+                          '$_quantity',
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Increase quantity',
+                          onPressed: () => _updateQuantity(_quantity + 1),
+                          icon: const Icon(Icons.add_rounded),
+                        ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _toggleFavourite,
+                  icon: Icon(
+                    _isFavourite
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                  ),
+                  label: Text(
+                    _isFavourite ? 'Saved' : 'Favourite',
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

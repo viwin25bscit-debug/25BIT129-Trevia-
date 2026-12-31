@@ -9,6 +9,7 @@ abstract final class AppConstants {
   static const String onboardingCompleteStorageKey =
       'trevia_onboarding_complete_v1';
   static const String favouriteTreesStorageKey = 'trevia_favourite_trees_v1';
+  static const String plantingPlanStorageKey = 'trevia_planting_plan_v1';
 
   // Unit conversion factors.
   static const double sqFtToSqM = 0.092903;

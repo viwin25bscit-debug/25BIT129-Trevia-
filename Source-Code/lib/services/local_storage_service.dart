@@ -87,4 +87,39 @@ class LocalStorageService {
       ids.toList(),
     );
   }
+
+  Map<String, int> loadPlantingQuantities() {
+    final raw = _prefs.getString(AppConstants.plantingPlanStorageKey);
+    if (raw == null || raw.isEmpty) {
+      return <String, int>{};
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) {
+        return <String, int>{};
+      }
+      final result = <String, int>{};
+      decoded.forEach((key, value) {
+        if (key is String && value is num && value.toInt() > 0) {
+          result[key] = value.toInt();
+        }
+      });
+      return result;
+    } on FormatException {
+      return <String, int>{};
+    }
+  }
+
+  Future<void> savePlantingQuantities(Map<String, int> quantities) async {
+    final cleaned = <String, int>{};
+    quantities.forEach((key, value) {
+      if (value > 0) {
+        cleaned[key] = value;
+      }
+    });
+    await _prefs.setString(
+      AppConstants.plantingPlanStorageKey,
+      jsonEncode(cleaned),
+    );
+  }
 }

@@ -95,20 +95,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Benefits'), findsOneWidget);
     expect(find.text('Planting Instructions'), findsOneWidget);
-    expect(find.text('Add to Favourites'), findsOneWidget);
+    expect(find.text('Favourite'), findsOneWidget);
+    expect(find.text('Add to Plan'), findsOneWidget);
 
-    // Toggle favourite and return to catalogue.
-    await tester.tap(find.text('Add to Favourites'));
+    // Toggle favourite, add to planting plan, and increment quantity.
+    await tester.tap(find.text('Favourite'));
     await tester.pumpAndSettle();
-    expect(find.text('Saved in Favourites'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
+
+    await tester.tap(find.text('Add to Plan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Increase quantity'));
+    await tester.pumpAndSettle();
+    expect(find.text('2'), findsWidgets);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    // Filter to favourites only.
-    await tester.tap(find.widgetWithText(FilterChip, 'Favourites (1)'));
+    // Open Favourites & Planting List screen and verify saved state.
+    await tester.tap(find.byTooltip('Favourites & Planting List'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total Saplings'), findsOneWidget);
+    expect(find.text('2'), findsWidgets);
+    expect(find.text('Neem'), findsOneWidget);
+
+    await tester.tap(find.text('Favourites (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Neem'), findsOneWidget);
-    expect(find.text('Banyan'), findsNothing);
   });
 }
