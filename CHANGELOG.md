@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7330a6e] - 2026-12-31 13:04:43 IST
+
+- **Progression**: `75cab0d` --> `9337afd` --> `7330a6e`
+- **Old Commit Hash**: `75cab0d`
+- **New Commit Hash**: `7330a6e`
+- **Timestamp (IST)**: `2026-12-31 13:04:43 IST`
+- **Commit Message**: `feat(stats): add planting totals, health donut chart, and monthly progress bars`
+
+### Progression Summary
+Added `Source-Code/lib/utils/plantation_analytics.dart` computing live totals, CO₂ offset, 5-status health breakdown, healthy rate %, top species, and rolling 6-month progress from saved data.
+Created `Source-Code/lib/screens/statistics_screen.dart` with KPI cards, custom `CustomPainter` donut and bar charts, top species bars, refresh control, and an empty state CTA.
+Added a Statistics & Charts button in `DashboardScreen` and passed `storage` from `app.dart`.
+Added unit tests (`test/plantation_analytics_test.dart`) and a widget test (`test/widget_test.dart`); `flutter analyze` passed and 13/13 tests passed.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [75cab0d] - 2026-12-31 12:55:33 IST
 
 - **Progression**: `58b78c2` --> `1d34fb7` --> `75cab0d`
