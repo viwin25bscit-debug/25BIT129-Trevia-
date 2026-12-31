@@ -22,19 +22,22 @@ void main() {
     // Skip onboarding into main shell.
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
-    expect(find.text('RainWater'), findsOneWidget);
+    expect(find.text('TREVIA'), findsOneWidget);
     expect(find.text('Calculate'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
     expect(find.text('Guide'), findsOneWidget);
   });
 
-  testWidgets('App shell renders navigation when intro is skipped', (
+  testWidgets('Dashboard renders stats, events, members, and activities', (
     tester,
   ) async {
     await tester.pumpWidget(const RainWaterApp(skipIntro: true));
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+    expect(find.text('Planting Statistics'), findsOneWidget);
+    expect(find.text('1,248'), findsOneWidget);
+    expect(find.text('Upcoming Events'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Active Members'), 300);
+    expect(find.text('Active Members'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Recent Activities'), 300);
+    expect(find.text('Recent Activities'), findsOneWidget);
   });
 }
