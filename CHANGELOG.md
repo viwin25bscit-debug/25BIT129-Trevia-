@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3cc646a] - 2026-12-31 14:57:47 IST
+
+- **Progression**: `ed24a5e` --> `6f851c5` --> `3cc646a`
+- **Old Commit Hash**: `ed24a5e`
+- **New Commit Hash**: `3cc646a`
+- **Timestamp (IST)**: `2026-12-31 14:57:47 IST`
+- **Commit Message**: `chore(release): add TREVIA v1.0.0 release APK and AAB`
+
+### Progression Summary
+Built and verified release Android artifacts for TREVIA (`com.example.rainwater_calculator`, `1.0.0+1`).
+Added `apk/trevia-1.0.0.apk` (`53,292,507` bytes / `50.8 MB`) and `apk/trevia-1.0.0.aab` (`52,648,480` bytes / `50.2 MB`) as explicitly requested.
+Material Icons were tree-shaken by 98.9%; `flutter analyze` passed with 0 issues and all 22 tests passed.
+Release builds are currently signed with the debug keystore configured in `android/app/build.gradle.kts`.
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [ed24a5e] - 2026-12-31 14:45:48 IST
 
 - **Progression**: `e36db63` --> `5d9dfcb` --> `ed24a5e`
