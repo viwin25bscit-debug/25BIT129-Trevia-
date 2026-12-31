@@ -6,6 +6,8 @@ abstract final class AppConstants {
   static const String calculationsStorageKey = 'rainwater_calculations_v1';
   static const String themeModeStorageKey = 'rainwater_theme_mode_v1';
   static const String areaUnitStorageKey = 'rainwater_area_unit_v1';
+  static const String onboardingCompleteStorageKey =
+      'trevia_onboarding_complete_v1';
 
   // Unit conversion factors.
   static const double sqFtToSqM = 0.092903;

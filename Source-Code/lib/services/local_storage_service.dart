@@ -67,4 +67,12 @@ class LocalStorageService {
   Future<void> saveAreaUnit(AreaUnit unit) async {
     await _prefs.setString(AppConstants.areaUnitStorageKey, unit.name);
   }
+
+  bool loadOnboardingComplete() {
+    return _prefs.getBool(AppConstants.onboardingCompleteStorageKey) ?? false;
+  }
+
+  Future<void> saveOnboardingComplete(bool completed) async {
+    await _prefs.setBool(AppConstants.onboardingCompleteStorageKey, completed);
+  }
 }
