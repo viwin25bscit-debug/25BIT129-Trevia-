@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [aa50d44] - 2026-12-31 15:05:12 IST
+
+- **Progression**: `3cc646a` --> `fbca427` --> `aa50d44`
+- **Old Commit Hash**: `3cc646a`
+- **New Commit Hash**: `aa50d44`
+- **Timestamp (IST)**: `2026-12-31 15:05:12 IST`
+- **Commit Message**: `docs(readme): add APP ID 271, TREVIA features, end users, and technical workflow`
+
+### Progression Summary
+Replaced template placeholders in `README.md` with `APP ID: 271` and `APP NAME: TREVIA`.
+Added structured sections for End Users, Key Features, and Technical Workflow (Mermaid architecture flowchart, 14 `SharedPreferences` storage keys, and analytics/CSV/PDF/backup pipeline).
+Linked all 3 genuine screenshots (`01-app-shell.png`, `02-splash-screen.png`, `03-onboarding.png`) and the `v1.0.0` release APK/AAB artifacts with exact sizes.
+Recorded real verification results (`flutter analyze` 0 issues, 22/22 tests passed, web/APK/AAB builds).
+
+### Keylogger Report
+Two log files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-53-09.log` and `2026-12-31__11-00-01.log`.
+No new log files were staged in this commit.
+The contents of the keylogger log files were not read.
+
+---
+
 ## [3cc646a] - 2026-12-31 14:57:47 IST
 
 - **Progression**: `ed24a5e` --> `6f851c5` --> `3cc646a`
